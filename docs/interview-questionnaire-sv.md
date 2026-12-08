@@ -6,21 +6,29 @@ English version: [Interview questionnaire](interview-questionnaire-en.md).
 vid införande och styrning av AI-system  
 **Format:** Samtal på cirka 30–45 minuter
 
-## Syfte
+## Syfte och så deltar du
 
 Samtalet ska hjälpa oss förstå hur arbetet går till i praktiken, vilka problem som
 uppstår och vilka krav en bättre metod eller ett verktyg skulle behöva uppfylla.
 Det är en undersökning av behovet, inte en produktpresentation eller försäljning.
 
-Frågorna är öppet publicerade för transparens. Du kan dela generella, icke-identifierande
-reflektioner i projektets publika
-[forskningsdiskussionen på GitHub](https://github.com/wikstrom-bjorn/scenario/discussions/1).
-Alla svar där är synliga för andra, och du behöver ett GitHub-konto för att kommentera.
-Dela inte konfidentiell information, personuppgifter,
-detaljer som kan identifiera ett ärende eller känslig information om verksamheten. För
-konkreta exempel, boka ett privat samtal i stället. Intervjusvar och anteckningar ska
-inte läggas i det publika repot, dess issues eller diskussioner. Be om lov innan du
-spelar in ett samtal eller antecknar uppgifter som kan identifiera någon.
+Välj det sätt att bidra som passar dig:
+
+1. **Svara generellt och offentligt.** Öppna
+   [forskningsdiskussionen på GitHub](https://github.com/wikstrom-bjorn/scenario/discussions/1),
+   logga in på GitHub och skriv en kommentar med svar på valfria frågor nedan på
+   svenska eller engelska. Du behöver inte svara på allt eller uppge mer om dig själv
+   än du vill göra offentligt. Kommentarerna och kontot som skriver dem är synliga för
+   andra.
+2. **Boka ett privat samtal.** Mejla
+   [Björn](mailto:bjorn@bjornwikstrom.com) med ämnet ”Scenario research conversation”
+   för att boka ett samtal på 30–45 minuter. Mejlen används bara för att ordna samtalet;
+   skicka inte konfidentiellt material eller detaljer om ett specifikt ärende.
+
+Publicera inte personuppgifter, konfidentiell information, detaljer som kan identifiera
+ett ärende eller känslig information om verksamheten på GitHub. Intervjusvar och
+anteckningar ska inte läggas i det publika repot, dess issues eller diskussioner. Be om
+lov innan du spelar in ett samtal eller antecknar uppgifter som kan identifiera någon.
 
 ## Frågor
 

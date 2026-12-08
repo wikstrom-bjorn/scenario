@@ -7,21 +7,29 @@ introducing and governing AI systems
 
 **Format:** A conversation of approximately 30–45 minutes
 
-## Purpose
+## Purpose and how to participate
 
 The conversation is intended to help us understand how this work happens in practice,
 where problems arise, and what a better method or tool would need to support. This is
 problem research, not a product presentation or sales call.
 
-The questions are published openly for transparency. You may share general,
-non-identifying reflections in the project's public
-[research discussion](https://github.com/wikstrom-bjorn/scenario/discussions/1).
-Those replies are visible to everyone, and you need a GitHub account to comment. Do not
-post confidential information, personal
-data, details that could identify a case, or sensitive operational information. For a
-specific example, arrange a private conversation instead. Interview answers and notes
-must not be added to the public repository, its issues, or discussions. Ask permission
-before recording a conversation or taking notes that could identify someone.
+Choose whichever way you are comfortable contributing:
+
+1. **Share a general response publicly.** Open the
+   [research discussion](https://github.com/wikstrom-bjorn/scenario/discussions/1),
+   sign in to GitHub, and add a comment answering any of the questions below in
+   English or Swedish. You do not need to answer every question or identify yourself
+   beyond what you are comfortable making public. Comments and the account that posts
+   them are visible to others.
+2. **Arrange a private conversation.** Email
+   [Björn](mailto:bjorn@bjornwikstrom.com) with the subject “Scenario research
+   conversation” to arrange a 30–45 minute meeting. Email is only for arranging the
+   conversation; do not send confidential material or detailed case information.
+
+Do not post personal data, confidential information, details that could identify a
+case, or sensitive operational information in GitHub. Interview answers and notes must
+not be added to the public repository, its issues, or discussions. Ask permission
+before recording a conversation or taking identifying notes.
 
 ## Questions
 

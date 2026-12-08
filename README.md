@@ -107,7 +107,11 @@ require a GitHub account. Do not share confidential or identifying information t
 [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Please do not post
 confidential project, security or personal information.
 
-For direct inquiries, contact [Björn Wikström](mailto:bjorn@bjornwikstrom.com).
+To take part in a private 30–45 minute research conversation, email
+[Björn](mailto:bjorn@bjornwikstrom.com) with the subject “Scenario research conversation”.
+Use email only to arrange the conversation; do not send confidential material.
+
+For other direct inquiries, contact [Björn Wikström](mailto:bjorn@bjornwikstrom.com).
 
 ## License
 
