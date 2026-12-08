@@ -13,7 +13,7 @@
 
 ---
 
-## What if one assumption changes?
+## What if success creates consequences no one planned for?
 
 Most project reviews ask whether a plan is likely to succeed. Scenario explores what
 else could happen: which dependencies might be affected, what consequences could
@@ -76,10 +76,15 @@ The next product gate is customer discovery: understand how a specific group han
 scenario analysis today, what alternatives they use and whether a traceable,
 branch-based workflow solves a consequential problem.
 
+Scenario grows out of a broader research question: **what can go wrong when AI works
+exactly as intended?** Explore related work on
+[mechanism-based foresight](https://github.com/wikstrom-bjorn/mechanism-based-foresight)
+and [sociotechnical futures](https://github.com/wikstrom-bjorn/sociotechnical-futures).
+
 ## Read more
 
-- [Project vision and principles](./%23!%20Project%20description.md)
-- [Technical architecture and staged MVP plan](./Technical%20Architecture%20%26%20MVP%20Development%20.md)
+- [Project vision and principles](docs/project-description.md)
+- [Technical architecture and staged MVP plan](docs/technical-architecture.md)
 - [Market validation and interview guide](docs/market-validation.md)
 
 ## Get involved
