@@ -103,6 +103,8 @@ use cases, research, pilot and funding conversations. See
 [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Please do not post
 confidential project, security or personal information.
 
+For direct inquiries, contact [Björn Wikström](mailto:bjorn@bjornwikstrom.com).
+
 ## License
 
 Unless stated otherwise, the project source code and documentation are licensed under

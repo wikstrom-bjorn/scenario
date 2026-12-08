@@ -37,3 +37,6 @@ For code changes:
 
 By submitting a contribution for inclusion, you agree that it is offered under the
 repository's Apache-2.0 license, subject to that license's terms.
+
+For private project, research or pilot inquiries, see the contact address in the
+[README](README.md).
