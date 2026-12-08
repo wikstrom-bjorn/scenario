@@ -87,6 +87,7 @@ and [sociotechnical futures](https://github.com/wikstrom-bjorn/sociotechnical-fu
 - [Technical architecture and staged MVP plan](docs/technical-architecture.md)
 - [Market validation and interview guide](docs/market-validation.md)
 - [Swedish interview questionnaire](docs/interview-questionnaire-sv.md)
+- [English interview questionnaire](docs/interview-questionnaire-en.md)
 
 ## Get involved
 
@@ -100,7 +101,8 @@ contribution right now is evidence from real work:
   programme or payment channel is configured yet.
 
 Use [GitHub Discussions](https://github.com/wikstrom-bjorn/scenario/discussions) for
-use cases, research, pilot and funding conversations. See
+general, non-sensitive input, use cases, research, pilot and funding conversations.
+Replies are public; do not share confidential or identifying information there. See
 [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Please do not post
 confidential project, security or personal information.
 

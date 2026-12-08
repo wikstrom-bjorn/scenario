@@ -1,5 +1,7 @@
 # Frågeformulär för valideringssamtal
 
+English version: [Interview questionnaire](interview-questionnaire-en.md).
+
 **Ämne:** Hur organisationer i offentlig verksamhet hanterar förändrade antaganden
 vid införande och styrning av AI-system  
 **Format:** Samtal på cirka 30–45 minuter
@@ -10,11 +12,14 @@ Samtalet ska hjälpa oss förstå hur arbetet går till i praktiken, vilka probl
 uppstår och vilka krav en bättre metod eller ett verktyg skulle behöva uppfylla.
 Det är en undersökning av behovet, inte en produktpresentation eller försäljning.
 
-Frågorna är öppet publicerade för transparens. Dela inte konfidentiell information,
-personuppgifter eller detaljer som kan identifiera enskilda ärenden. Svaren och
-intervjuanteckningarna ska hållas privata och inte läggas i GitHub-repot, dess issues
-eller diskussioner. Be om lov innan du antecknar identifierande uppgifter eller spelar
-in samtalet.
+Frågorna är öppet publicerade för transparens. Du kan dela generella, icke-identifierande
+reflektioner i projektets publika
+[GitHub Discussions](https://github.com/wikstrom-bjorn/scenario/discussions/categories/general).
+Alla svar där är synliga för andra. Dela inte konfidentiell information, personuppgifter,
+detaljer som kan identifiera ett ärende eller känslig information om verksamheten. För
+konkreta exempel, boka ett privat samtal i stället. Intervjusvar och anteckningar ska
+inte läggas i det publika repot, dess issues eller diskussioner. Be om lov innan du
+spelar in ett samtal eller antecknar uppgifter som kan identifiera någon.
 
 ## Frågor
 

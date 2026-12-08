@@ -9,9 +9,12 @@ scenario branches would improve the group's current workflow.
 This is a research guide, not evidence that the market need or product positioning has
 already been validated.
 
-For the participant-facing Swedish interview questions, see the
-[interview questionnaire](interview-questionnaire-sv.md). Keep participant answers
-and identifying interview notes private; do not add them to the public repository.
+For participant-facing interview questions, see the
+[Swedish questionnaire](interview-questionnaire-sv.md) or
+[English questionnaire](interview-questionnaire-en.md). General, non-identifying input
+can be shared in [GitHub Discussions](https://github.com/wikstrom-bjorn/scenario/discussions/categories/general).
+Keep specific interview answers and identifying notes private; do not add them to the
+public repository.
 
 ## Initial customer hypothesis
 
