@@ -1,0 +1,14 @@
+# Core dependencies for Scenario analytical engine
+sqlalchemy>=2.0
+pydantic>=2.0
+click>=8.0
+fastapi>=0.100
+uvicorn>=0.24
+python-multipart>=0.0.6
+
+# Testing
+pytest>=7.0
+
+# Development
+black>=23.0
+ruff>=0.1
