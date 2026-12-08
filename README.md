@@ -86,6 +86,7 @@ and [sociotechnical futures](https://github.com/wikstrom-bjorn/sociotechnical-fu
 - [Project vision and principles](docs/project-description.md)
 - [Technical architecture and staged MVP plan](docs/technical-architecture.md)
 - [Market validation and interview guide](docs/market-validation.md)
+- [Swedish interview questionnaire](docs/interview-questionnaire-sv.md)
 
 ## Get involved
 

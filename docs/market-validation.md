@@ -9,6 +9,10 @@ scenario branches would improve the group's current workflow.
 This is a research guide, not evidence that the market need or product positioning has
 already been validated.
 
+For the participant-facing Swedish interview questions, see the
+[interview questionnaire](interview-questionnaire-sv.md). Keep participant answers
+and identifying interview notes private; do not add them to the public repository.
+
 ## Initial customer hypothesis
 
 Start with this provisional segment because it matches the Core MVP example:
