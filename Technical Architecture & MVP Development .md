@@ -851,6 +851,29 @@ a broad platform before the central analytical value has been proven.
 
 The implementation should follow these steps:
 
+### Initial Codebase Organization
+
+Organise implementation by domain and responsibility rather than mirroring all eight
+logical architecture layers. Start with a small modular monolith:
+
+```text
+backend/
+  src/scenario_core/
+    models.py
+    operations.py
+  tests/
+    unit/
+    integration/
+    acceptance/
+docs/
+```
+
+Keep `models.py` as the domain model and `operations.py` as the application use cases,
+independent of HTTP, persistence and language-model providers. Add `api/`,
+`infrastructure/`, a web application or additional packages when an actual use case
+needs them; do not create empty packages in advance. This is an initial organization,
+not a permanent constraint.
+
 ## Step 1 — Project Model
 
 Develop:
@@ -859,9 +882,10 @@ Develop:
 - Assumption, variable and dependency registries.
 - Immutable project-model states and an append-only operation history.
 - A basic project overview.
-- The structured operation API used by all interfaces.
+- The structured application operations used by all interfaces.
 
-Data model and API implementation take priority over advanced user interface features.
+Data model and operation implementation take priority over HTTP APIs and advanced user
+interface features.
 Define operation contracts such as `modify_variable()` and `challenge_assumption()` now,
 even though the conversational interface is deferred.
 
@@ -869,7 +893,51 @@ even though the conversational interface is deferred.
 model without overwriting one another's changes. Earlier approved states can be
 reopened and reproduced.
 
-## Step 2 — AI-Assisted Model Extraction
+## Step 2 — Scenario Core
+
+Develop:
+- Baseline scenario generation.
+- Two or more alternative scenario branches.
+- Triggering conditions, time horizons and consequences.
+- Counterfactual variable changes.
+- Dependency impact tracing with an explanation path for each affected element.
+- Comparison between a new branch and its source scenario.
+- Replay of the approved operation chain from its original state.
+- Immutable scenario versions linked to an exact project-model state.
+- Preservation of parent scenarios when new branches are created.
+- Limits for scenario count and recursive exploration depth.
+- Explicit uncertainty type for each material conclusion where known.
+
+The initial engine should use deterministic model operations where possible. AI systems
+generate and describe hypotheses, while the Scenario Engine controls branch structure,
+state transitions and validation.
+
+**Validation criterion:** The Core MVP end-to-end acceptance test below passes without
+requiring AI generation, a web interface or external services.
+
+### Core MVP End-to-End Acceptance Test
+
+Given a project model containing the active assumption `Human oversight = active`,
+variables for organisational competence, error-detection capacity and system
+reliability, a consequence for institutional trust, and explicit dependency claims
+linking them:
+
+1. Create and retain an immutable baseline scenario.
+2. Apply a counterfactual that invalidates human oversight in a new scenario branch;
+   do not delete the assumption from the model.
+3. Identify the affected downstream variables and consequences.
+4. Explain the dependency path and the rationale and uncertainty attached to each
+   relationship.
+5. Compare the new branch with the original baseline.
+6. Replay the recorded operations from the baseline and reproduce the same analytical
+   state.
+7. Verify that the baseline and unrelated model elements remain unchanged.
+
+The test must be deterministic and run without an AI provider. A qualitative
+reassessment may be represented as pending; it must not be fabricated by deterministic
+dependency traversal.
+
+## Step 3 — AI-Assisted Model Extraction
 
 Develop:
 - AI-assisted extraction of assumptions, variables and dependencies from project text.
@@ -882,25 +950,6 @@ No AI output may modify the analytical state without a validated structured oper
 **Validation criterion:** Extraction is useful and largely correct for three to five
 representative real projects. Every model change is attributable to an explicit user
 action or approved proposal.
-
-## Step 3 — Scenario Engine
-
-Develop:
-- Baseline scenario generation.
-- Two or more alternative scenario branches.
-- Triggering conditions, time horizons and consequences.
-- Counterfactual variable changes.
-- Immutable scenario versions linked to an exact project-model state.
-- Preservation of parent scenarios when new branches are created.
-- Limits for scenario count and recursive exploration depth.
-- Explicit uncertainty type for each material conclusion where known.
-
-The initial engine should use deterministic model operations where possible. AI systems
-generate and describe hypotheses, while the Scenario Engine controls branch structure,
-state transitions and validation.
-
-**Validation criterion:** Changing one variable produces a limited, traceable new branch
-whose consequences and assumptions are understandable.
 
 ## Step 4 — Dependency Graph and Impact Recalculation
 
@@ -917,6 +966,8 @@ Develop:
 The dependency graph may initially use NetworkX and React Flow as the implementation
 representations. The graph should expose causal relationships rather than only labels.
 Changing an input must not automatically prompt the AI to regenerate every consequence.
+The Core MVP may begin with a small, deterministic graph traversal and structured
+explanations; visualisation and broader recalculation rules are later enhancements.
 
 **Validation criterion:** A user can explain why a consequence changed, and unrelated
 parts of the analysis remain intact.
@@ -938,10 +989,11 @@ not present a text answer as an implemented model change.
 responsible for approval and review. Repeating a question against the same project
 version produces a stable, traceable response.
 
-## Step 6 — Comparison and Reporting
+## Step 6 — Reporting and Export
 
 Develop:
-- Baseline and alternative scenario comparison.
+- Exportable reports and richer comparison views. Baseline-versus-branch comparison is
+  already required in the Core MVP.
 - Changed assumptions and consequences.
 - Independent technical, organisational, economic, human, social and ethical impacts.
 - Early warning indicators.

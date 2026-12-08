@@ -13,5 +13,12 @@ consequences through a structured, versioned analytical model.
 
 ## Current status
 
-Concept development. The initial focus is market discovery and validating the core
-workflow before building the full platform.
+Core MVP prototype: immutable project and scenario states, counterfactual branches,
+dependency impact tracing, comparison and operation replay. Persistence, web UI and
+AI integrations are not implemented yet.
+
+## Run the Core tests
+
+```sh
+PYTHONPATH=backend/src python3 -m unittest discover -s backend/tests -v
+```

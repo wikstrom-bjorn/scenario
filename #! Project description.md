@@ -754,7 +754,17 @@ variables and dependencies. Store changes as a versioned event history.
 Exit criterion: multiple users can create and correct one analytical model without
 overwriting it.
 
-## Step 2 — AI-Assisted Model Extraction
+## Step 2 — Scenario Core
+
+Create a baseline, apply a counterfactual change in a new branch, trace affected
+dependencies, compare the branch with its source scenario and replay the recorded
+operation chain. This core workflow must work without AI generation, a web interface
+or external services.
+
+Exit criterion: the Core MVP end-to-end acceptance test in the technical specification
+passes, and the original scenario remains unchanged.
+
+## Step 3 — AI-Assisted Model Extraction
 
 Use AI to propose assumptions, variables and dependencies. Users must approve,
 correct or reject each proposal. Every proposal must retain its provenance and
@@ -763,7 +773,22 @@ uncertainty status.
 Exit criterion: extraction is useful and largely correct for representative real
 projects, and no proposal changes the model without approval.
 
-## Step 3 — Scenario Engine
+## Core MVP End-to-End Acceptance Test
+
+Given a project model with an active human-oversight assumption, variables for
+organisational competence, error detection and system reliability, a consequence for
+institutional trust, and explicit dependency claims:
+
+1. Create and retain an immutable baseline scenario.
+2. In a new branch, invalidate the human-oversight assumption without deleting it.
+3. Identify affected downstream variables and consequences.
+4. Explain the dependency path, including the rationale and uncertainty of each link.
+5. Compare the branch with the original baseline.
+6. Replay the operation chain and reproduce the same analytical state.
+7. Verify that the baseline and unrelated model elements remain unchanged.
+
+The test must be deterministic and run without an AI provider. A qualitative
+reassessment can remain pending; dependency traversal must not invent one.
 
 Generate a baseline scenario and alternative branches, preserve parent states and
 calculate the effects of changing variables or assumptions. Recursive exploration
@@ -790,10 +815,11 @@ presented for confirmation.
 Exit criterion: dialogue can initiate model changes while the user retains approval
 authority, with stable and traceable behaviour against the same project version.
 
-## Step 6 — Comparison and Reporting
+## Step 6 — Reporting and Export
 
-Compare baseline and alternative scenarios, list changed assumptions and consequences,
-and export findings with supporting evidence and uncertainty.
+Build on the baseline-versus-branch comparison already delivered in the Core MVP.
+Add richer comparison views, reporting and export of findings with supporting evidence
+and uncertainty.
 
 Exit criterion: an external reviewer can follow the analysis and its support without
 the conversational interface.
