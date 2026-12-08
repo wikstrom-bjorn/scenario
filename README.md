@@ -82,6 +82,12 @@ branch-based workflow solves a consequential problem.
 - [Technical architecture and staged MVP plan](./Technical%20Architecture%20%26%20MVP%20Development%20.md)
 - [Market validation and interview guide](docs/market-validation.md)
 
+## License
+
+Unless stated otherwise, the project source code and documentation are licensed under
+the [Apache License 2.0](LICENSE). The license does not grant rights to the Scenario
+name or branding.
+
 ---
 
 Scenario is an early-stage project. The prototype is a starting point for testing the
