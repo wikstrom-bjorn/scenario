@@ -82,6 +82,22 @@ branch-based workflow solves a consequential problem.
 - [Technical architecture and staged MVP plan](./Technical%20Architecture%20%26%20MVP%20Development%20.md)
 - [Market validation and interview guide](docs/market-validation.md)
 
+## Get involved
+
+Scenario is early-stage and its target market is not yet validated. The most useful
+contribution right now is evidence from real work:
+
+- Share a recent scenario-analysis workflow or a problem with the tools you use today.
+- Suggest a research, pilot or domain-expert collaboration.
+- Report a reproducible issue or contribute a focused improvement.
+- If you are interested in funding or sponsorship, start a discussion; no funding
+  programme or payment channel is configured yet.
+
+Use [GitHub Discussions](https://github.com/wikstrom-bjorn/scenario/discussions) for
+use cases, research, pilot and funding conversations. See
+[CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Please do not post
+confidential project, security or personal information.
+
 ## License
 
 Unless stated otherwise, the project source code and documentation are licensed under
