@@ -1,24 +1,89 @@
-# Scenario
+<p align="center">
+  <img src="docs/assets/scenario-hero.svg" alt="Scenario — explore what could change" width="100%">
+</p>
 
-Scenario is a concept for an AI-assisted scenario intelligence platform. It aims to
-help teams explore alternative futures, challenge assumptions and trace potential
-consequences through a structured, versioned analytical model.
+<p align="center">
+  <strong>Explore possible futures. Challenge assumptions. Trace consequences.</strong>
+</p>
 
-## Project documents
+<p align="center">
+  An experimental, AI-assisted scenario engine for making project assumptions and
+  their possible consequences easier to inspect, challenge and compare.
+</p>
 
-- [Project description](./%23!%20Project%20description.md) — vision, problem, principles
-  and product direction.
-- [Technical architecture and MVP development](./Technical%20Architecture%20%26%20MVP%20Development%20.md)
-  — architecture, data model, staged roadmap and validation criteria.
+---
 
-## Current status
+## What if one assumption changes?
 
-Core MVP prototype: immutable project and scenario states, counterfactual branches,
-dependency impact tracing, comparison and operation replay. Persistence, web UI and
-AI integrations are not implemented yet.
+Most project reviews ask whether a plan is likely to succeed. Scenario explores what
+else could happen: which dependencies might be affected, what consequences could
+emerge, and which parts of an analysis still hold.
 
-## Run the Core tests
+The central idea is a **structured analytical model**, not a chat transcript. Each
+scenario branch can preserve its starting point, record a counterfactual change, trace
+the dependency path and be compared with the baseline.
+
+```mermaid
+flowchart LR
+    P[Project model] --> B[Baseline scenario]
+    B --> C[Counterfactual change]
+    C --> T[Trace affected dependencies]
+    T --> A[Alternative branch]
+    B --> X[Compare]
+    A --> X
+    X --> R[Replay the change history]
+```
+
+## Core prototype
+
+The first Python prototype demonstrates:
+
+- Immutable project-model and scenario state objects.
+- Branch-local changes to assumptions and variables.
+- Dependency impact tracing with rationale and uncertainty metadata.
+- Baseline-versus-branch comparison.
+- Replay of recorded operations to reproduce a state.
+
+It is deliberately small and deterministic. It does **not** yet persist data, calculate
+real-world causal effects, provide a web/API interface or call an AI model. Impact
+tracing identifies connected elements; it does not prove that the claimed causal
+relationships are true.
+
+## Try it locally
+
+Requires Python 3.11 or newer. No third-party packages are needed for the current core
+tests.
 
 ```sh
 PYTHONPATH=backend/src python3 -m unittest discover -s backend/tests -v
 ```
+
+## Project map
+
+```text
+backend/src/scenario_core/  Domain models and analytical operations
+backend/tests/              Unit and end-to-end acceptance tests
+docs/market-validation.md   Interview guide and market-research framework
+```
+
+## Where the project is
+
+**Stage:** concept and Core prototype. The initial customer segment and market need are
+still hypotheses. The current example explores the consequences of changing a
+human-oversight assumption in an AI-supported decision system.
+
+The next product gate is customer discovery: understand how a specific group handles
+scenario analysis today, what alternatives they use and whether a traceable,
+branch-based workflow solves a consequential problem.
+
+## Read more
+
+- [Project vision and principles](./%23!%20Project%20description.md)
+- [Technical architecture and staged MVP plan](./Technical%20Architecture%20%26%20MVP%20Development%20.md)
+- [Market validation and interview guide](docs/market-validation.md)
+
+---
+
+Scenario is an early-stage project. The prototype is a starting point for testing the
+analytical workflow, not a validated prediction system or production-ready decision
+tool.
