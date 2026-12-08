@@ -1,14 +1,16 @@
 from __future__ import annotations
 
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .models import (
     AssumptionStatus,
     CounterfactualCommand,
     Dependency,
+    ExternalUpdate,
     OperationRecord,
     ProjectModelState,
+    RiskStatus,
     Scalar,
     ScenarioState,
 )
@@ -66,6 +68,21 @@ class ScenarioComparison:
     alternative_scenario_id: str
     changed_assumptions: tuple[AssumptionChange, ...]
     changed_variables: tuple[VariableChange, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class ExternalUpdateImpact:
+    update_id: str
+    direct_entity_ids: tuple[str, ...]
+    affected_entity_ids: tuple[str, ...]
+    paths: tuple[ImpactPath, ...]
+    affected_risk_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class ExternalUpdateResult:
+    state: ProjectModelState
+    impact: ExternalUpdateImpact
 
 
 def create_baseline_scenario(
@@ -126,6 +143,123 @@ def trace_impacts(project_state: ProjectModelState, source_id: str) -> ImpactRep
             queue.append((target_id, next_nodes, next_dependencies))
 
     return ImpactReport(source_id=source_id, paths=tuple(paths))
+
+
+def record_external_update(
+    project_state: ProjectModelState,
+    update: ExternalUpdate,
+    *,
+    new_state_id: str,
+) -> ExternalUpdateResult:
+    if not new_state_id or new_state_id == project_state.state_id:
+        raise ValueError("An external update must create a new project-model state.")
+    if any(item.id == update.id for item in project_state.external_updates):
+        raise ValueError(f"External update ID {update.id!r} already exists.")
+
+    known_entity_ids = {
+        node.id
+        for node in (
+            *project_state.assumptions,
+            *project_state.variables,
+            *project_state.consequences,
+        )
+    }
+    unknown_entity_ids = set(update.affected_entity_ids) - known_entity_ids
+    if unknown_entity_ids:
+        raise ValueError(
+            f"External update references unknown entities: "
+            f"{', '.join(sorted(unknown_entity_ids))}."
+        )
+
+    paths = tuple(
+        path
+        for entity_id in update.affected_entity_ids
+        for path in trace_impacts(project_state, entity_id).paths
+    )
+    affected_entity_ids = tuple(
+        dict.fromkeys(
+            (*update.affected_entity_ids, *(path.target_id for path in paths))
+        )
+    )
+    affected_entities = set(affected_entity_ids)
+    affected_risk_ids = tuple(
+        risk.id
+        for risk in project_state.risk_assessments
+        if affected_entities.intersection(risk.related_entity_ids)
+    )
+    affected_risks = set(affected_risk_ids)
+    risk_assessments = tuple(
+        replace(risk, status=RiskStatus.NEEDS_REVIEW)
+        if risk.id in affected_risks
+        else risk
+        for risk in project_state.risk_assessments
+    )
+
+    state = replace(
+        project_state,
+        state_id=new_state_id,
+        version=project_state.version + 1,
+        parent_state_id=project_state.state_id,
+        risk_assessments=risk_assessments,
+        external_updates=(*project_state.external_updates, update),
+    )
+    return ExternalUpdateResult(
+        state=state,
+        impact=ExternalUpdateImpact(
+            update_id=update.id,
+            direct_entity_ids=update.affected_entity_ids,
+            affected_entity_ids=affected_entity_ids,
+            paths=paths,
+            affected_risk_ids=affected_risk_ids,
+        ),
+    )
+
+
+def review_risk_assessment(
+    project_state: ProjectModelState,
+    *,
+    risk_id: str,
+    status: RiskStatus,
+    review_note: str,
+    new_state_id: str,
+    mitigation: str | None = None,
+    residual_risk: str | None = None,
+) -> ProjectModelState:
+    if not new_state_id or new_state_id == project_state.state_id:
+        raise ValueError("A risk review must create a new project-model state.")
+    if not review_note.strip():
+        raise ValueError("A risk review must include a note.")
+    if status in (RiskStatus.UNASSESSED, RiskStatus.NEEDS_REVIEW):
+        raise ValueError("A completed review requires a final risk status.")
+    if status is RiskStatus.MITIGATED and not (mitigation and mitigation.strip()):
+        raise ValueError("Mitigated risks must record the mitigation.")
+    if status is RiskStatus.ACCEPTED and not (
+        residual_risk and residual_risk.strip()
+    ):
+        raise ValueError("Accepted risks must record the residual risk.")
+
+    if not any(risk.id == risk_id for risk in project_state.risk_assessments):
+        raise ValueError(f"Unknown risk assessment {risk_id!r}.")
+
+    risk_assessments = tuple(
+        replace(
+            risk,
+            status=status,
+            review_note=review_note,
+            mitigation=mitigation,
+            residual_risk=residual_risk,
+        )
+        if risk.id == risk_id
+        else risk
+        for risk in project_state.risk_assessments
+    )
+    return replace(
+        project_state,
+        state_id=new_state_id,
+        version=project_state.version + 1,
+        parent_state_id=project_state.state_id,
+        risk_assessments=risk_assessments,
+    )
 
 
 def apply_counterfactual(

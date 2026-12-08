@@ -3,12 +3,12 @@
 </p>
 
 <p align="center">
-  <strong>Explore possible futures. Challenge assumptions. Trace consequences.</strong>
+  <strong>Prepare for what could happen. Trace what changes. Reassess as you learn.</strong>
 </p>
 
 <p align="center">
-  An experimental, AI-assisted scenario engine for making project assumptions and
-  their possible consequences easier to inspect, challenge and compare.
+  An experimental scenario engine for helping teams explore how changed assumptions
+  and new information affect project risks, people and possible outcomes.
 </p>
 
 ---
@@ -43,6 +43,8 @@ The first Python prototype demonstrates:
 - Dependency impact tracing with rationale and uncertainty metadata.
 - Baseline-versus-branch comparison.
 - Replay of recorded operations to reproduce a state.
+- Recording a sourced external update and flagging connected risk assessments for review.
+- Versioned risk reviews that preserve mitigation and residual-risk decisions.
 
 It is deliberately small and deterministic. It does **not** yet persist data, calculate
 real-world causal effects, provide a web/API interface or call an AI model. Impact

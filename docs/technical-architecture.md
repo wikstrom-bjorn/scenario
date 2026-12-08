@@ -386,6 +386,41 @@ Fields:
 - supporting_claims
 - contradicting_claims
 
+### Risk Assessment
+
+Represents a risk linked to one or more project-model entities and affected groups.
+
+Fields:
+- risk_id
+- description
+- related_entity_ids
+- affected_groups
+- status
+- mitigation
+- residual_risk
+- review_note
+- evidence_references
+
+Statuses are `UNASSESSED`, `NEEDS_REVIEW`, `MITIGATED`, `ACCEPTED` and `UNRESOLVED`.
+Mitigated risks require a recorded mitigation; accepted risks require a residual-risk
+note. Reassessment creates a new project-model state; earlier decisions remain
+available for comparison.
+
+### External Update
+
+Represents a manually recorded external insight or change that may affect the project.
+
+Fields:
+- update_id
+- summary
+- source_reference
+- affected_entity_ids
+- recorded_at
+
+An update must be linked to one or more entities in the current project model. Its
+source and timestamp are preserved so that later reviews can establish what prompted
+the reassessment.
+
 ### Scenario Event
 
 Represents an immutable record of a proposed, approved or rejected analytical operation.
@@ -527,6 +562,29 @@ The engine should support:
 
 This prevents uncontrolled scenario proliferation.
 
+## 5.5 External Update and Risk Reassessment
+
+The initial update workflow is manually initiated; it does not claim to monitor the
+external environment automatically.
+
+When a user records a new external update, the engine must:
+
+1. Validate its source, timestamp and affected project-model entities.
+2. Trace the declared downstream dependencies from those entities.
+3. Identify connected risk assessments, including their affected groups.
+4. Mark only those risk assessments as needing review in a new project-model state.
+5. Preserve the previous state, update record and existing mitigation details.
+
+A completed review creates another project-model state and records a review note.
+Mitigated risks must include the mitigation; accepted risks must include the residual
+risk. The engine reports affected paths but does not infer that a risk is true, assign
+a probability, or claim that all relevant risks have been found.
+
+**Validation criterion:** A dated, sourced update linked to one model entity marks
+connected risks for review, leaves unrelated risks unchanged and preserves the earlier
+state. A subsequent review records its disposition and mitigation or residual risk in
+a new state.
+
 # 6. Dependency Graph
 
 The Dependency Graph represents relationships between assumptions, variables, scenarios and consequences.
@@ -631,8 +689,8 @@ Initial analytical roles:
 | Project Analyst | Understands the project |
 | Technical Analyst | Evaluates architecture and technical risks |
 | Adversarial Analyst | Searches for vulnerabilities and failure modes |
-| Sociological Analyst | Evaluates societal consequences |
-| Philosophical Analyst | Challenges assumptions and normative foundations |
+| People and Service Impact Analyst | Evaluates effects on people, groups, roles and services |
+| Assumptions and Accountability Analyst | Challenges assumptions and clarifies responsibility |
 | Scenario Analyst | Generates alternative futures |
 | Auditor | Reviews evidence and reasoning |
 
@@ -907,6 +965,10 @@ Develop:
 - Preservation of parent scenarios when new branches are created.
 - Limits for scenario count and recursive exploration depth.
 - Explicit uncertainty type for each material conclusion where known.
+- Risk assessments linked to affected entities and groups, with explicit review status,
+  mitigation and residual-risk fields.
+- Manual external-update records that trace affected dependencies and flag connected
+  risks for reassessment in a new project-model state.
 
 The initial engine should use deterministic model operations where possible. AI systems
 generate and describe hypotheses, while the Scenario Engine controls branch structure,
@@ -932,6 +994,10 @@ linking them:
 6. Replay the recorded operations from the baseline and reproduce the same analytical
    state.
 7. Verify that the baseline and unrelated model elements remain unchanged.
+8. Record a sourced external update against a model entity, mark connected risks as
+   needing review, and preserve unrelated risk assessments.
+9. Complete the reassessment with a review note and mitigation or residual-risk
+   disposition in a new immutable state.
 
 The test must be deterministic and run without an AI provider. A qualitative
 reassessment may be represented as pending; it must not be fabricated by deterministic
@@ -1033,6 +1099,10 @@ Develop:
 **Validation criterion:** The system identifies a real external change that materially
 affects an existing analysis and links the change to the relevant assumptions,
 scenarios and consequences.
+
+Automated monitoring is a later capability. The manual update and reassessment workflow
+in Step 2 establishes the versioning, traceability and review behaviour that monitoring
+will use; automated feeds must not be built before that workflow is validated.
 
 ## Gate Criteria Between Steps
 

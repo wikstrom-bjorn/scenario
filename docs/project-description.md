@@ -1,5 +1,5 @@
 # SCENARIO
-## Anticipatory Intelligence, Scenario Simulation & Consequence Analysis
+## Scenario Planning, Impact Analysis & Ongoing Reassessment
 
 **Project Founder:** Björn Wikström  
 **Version:** 0.2  
@@ -10,7 +10,8 @@
 
 # 1. Project Vision
 
-Scenario is an anticipatory intelligence and scenario simulation system designed to help organisations, project teams and decision-makers explore, understand and evaluate the potential consequences of their decisions, technologies, systems and initiatives.
+Scenario helps teams prepare for how projects, technologies and decisions could affect
+their work, the people involved and the wider environment as conditions change.
 
 The system enables users to simulate alternative futures, identify potential failures, explore vulnerabilities, assess risks and discover unintended consequences before they materialise.
 
@@ -48,7 +49,8 @@ These consequences may emerge gradually, through dependencies, behavioural chang
 
 By the time these effects become visible, correcting them may be expensive, difficult or impossible.
 
-Scenario addresses this problem by introducing systematic, multidisciplinary and continuous exploration of possible outcomes.
+Scenario addresses this problem by helping teams explore possible outcomes, record
+what they have learned and revisit their analysis when conditions change.
 
 # 3. Core Concept
 
@@ -68,9 +70,11 @@ Identify new scenarios, indirect consequences and potential developments that we
 
 Together, these capabilities transform scenario analysis from a static assessment into an interactive and continuously evolving process.
 
-# 4. Multidisciplinary Intelligence
+# 4. Impact Analysis
 
-Scenario must integrate different analytical disciplines to avoid the limitations of purely technical or financial risk assessment.
+Scenario should assess relevant impacts beyond a project's immediate technical or
+financial objectives. The analysis should focus on concrete effects, who may be
+affected, and what the team can do about them.
 
 Its analytical foundation should include:
 
@@ -92,7 +96,7 @@ Its analytical foundation should include:
 - Long-term maintenance and sustainability.
 - Dependency on external providers and infrastructure.
 
-### Sociological Analysis
+### People and Societal Impact
 - Effects on human behaviour and social relationships.
 - Changes in power structures and institutional legitimacy.
 - Inequality, exclusion and social stratification.
@@ -101,7 +105,7 @@ Its analytical foundation should include:
 - Long-term transformations in societal structures.
 - Unintended consequences of technological adoption.
 
-### Philosophical and Ethical Analysis
+### Responsibility and Human Decision-Making
 - Responsibility and accountability.
 - Human agency and autonomy.
 - Transparency and legitimacy.
@@ -378,7 +382,7 @@ The system should continuously gather relevant information from sources such as:
 - Technological announcements.
 - Industry reports.
 - Economic and political developments.
-- Sociological research.
+- Research on people, organisations and societal change.
 - Emerging societal trends.
 
 This information should be evaluated for relevance and reliability before being incorporated into the analytical model.
@@ -413,11 +417,11 @@ Understands the project's objectives, architecture, intended functionality and d
 ### Adversary
 Attempts to identify vulnerabilities, attack vectors, exploitable conditions and potential misuse.
 
-### Sociologist
-Investigates social consequences, behavioural changes, power structures and institutional effects.
+### People and Institutions Analyst
+Examines how a change could affect people, roles, organisations and the services they rely on.
 
-### Philosopher
-Challenges fundamental assumptions, examines responsibility, legitimacy, autonomy and ethical implications.
+### Assumptions and Accountability Analyst
+Challenges key assumptions and examines who makes, reviews and remains responsible for decisions.
 
 ### Futurist
 Explores alternative development paths, emerging technologies, long-term dependencies and unexpected interactions.
