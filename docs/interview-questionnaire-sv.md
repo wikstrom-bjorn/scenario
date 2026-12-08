@@ -14,8 +14,9 @@ Det är en undersökning av behovet, inte en produktpresentation eller försälj
 
 Frågorna är öppet publicerade för transparens. Du kan dela generella, icke-identifierande
 reflektioner i projektets publika
-[GitHub Discussions](https://github.com/wikstrom-bjorn/scenario/discussions/categories/general).
-Alla svar där är synliga för andra. Dela inte konfidentiell information, personuppgifter,
+[forskningsdiskussionen på GitHub](https://github.com/wikstrom-bjorn/scenario/discussions/1).
+Alla svar där är synliga för andra, och du behöver ett GitHub-konto för att kommentera.
+Dela inte konfidentiell information, personuppgifter,
 detaljer som kan identifiera ett ärende eller känslig information om verksamheten. För
 konkreta exempel, boka ett privat samtal i stället. Intervjusvar och anteckningar ska
 inte läggas i det publika repot, dess issues eller diskussioner. Be om lov innan du

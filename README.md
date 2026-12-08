@@ -100,9 +100,10 @@ contribution right now is evidence from real work:
 - If you are interested in funding or sponsorship, start a discussion; no funding
   programme or payment channel is configured yet.
 
-Use [GitHub Discussions](https://github.com/wikstrom-bjorn/scenario/discussions) for
-general, non-sensitive input, use cases, research, pilot and funding conversations.
-Replies are public; do not share confidential or identifying information there. See
+Use the [public research discussion](https://github.com/wikstrom-bjorn/scenario/discussions/1)
+for general, non-sensitive input. Use [GitHub Discussions](https://github.com/wikstrom-bjorn/scenario/discussions)
+for other use cases, research, pilot and funding conversations. Replies are public and
+require a GitHub account. Do not share confidential or identifying information there. See
 [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Please do not post
 confidential project, security or personal information.
 

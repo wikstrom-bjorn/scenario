@@ -11,8 +11,8 @@ already been validated.
 
 For participant-facing interview questions, see the
 [Swedish questionnaire](interview-questionnaire-sv.md) or
-[English questionnaire](interview-questionnaire-en.md). General, non-identifying input
-can be shared in [GitHub Discussions](https://github.com/wikstrom-bjorn/scenario/discussions/categories/general).
+[English questionnaire](interview-questionnaire-en.md). General, non-identifying input can be shared in the public
+[research discussion](https://github.com/wikstrom-bjorn/scenario/discussions/1).
 Keep specific interview answers and identifying notes private; do not add them to the
 public repository.
 

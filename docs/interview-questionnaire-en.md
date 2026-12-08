@@ -15,8 +15,9 @@ problem research, not a product presentation or sales call.
 
 The questions are published openly for transparency. You may share general,
 non-identifying reflections in the project's public
-[GitHub Discussions](https://github.com/wikstrom-bjorn/scenario/discussions/categories/general).
-Those replies are visible to everyone. Do not post confidential information, personal
+[research discussion](https://github.com/wikstrom-bjorn/scenario/discussions/1).
+Those replies are visible to everyone, and you need a GitHub account to comment. Do not
+post confidential information, personal
 data, details that could identify a case, or sensitive operational information. For a
 specific example, arrange a private conversation instead. Interview answers and notes
 must not be added to the public repository, its issues, or discussions. Ask permission
