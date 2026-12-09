@@ -1,0 +1,104 @@
+# PUBLIC EXPLORATORY DRAFT — not human-reviewed as a Scenario project.
+# Hypothetical graph edges are analytical questions, not evidence of causality.
+# `scenario validate/report/compare` deliberately reject this file.
+[project]
+project_id = "aia-eia-issue-1124"
+state_id = "issue-1124-exploratory-v1"
+version = 1
+review_status = "draft"
+
+[[assumptions]]
+id = "presence_equals_applicability"
+statement = "An absent answer can be classified as skipped without checking whether the question and its parent page/panel were visible. Proposed invalid rule, not a claim about the existing application."
+
+[[assumptions]]
+id = "zero_equals_no_risk"
+statement = "An unanswered scored question can be treated as zero score without weakening confidence in the displayed impact level. A concern to test, not a verified outcome."
+
+[[assumptions]]
+id = "answered_only_review_suffices"
+statement = "A report containing only answered questions gives a reviewer enough information to detect omissions. The issue disputes this assumption."
+
+[[variables]]
+id = "response_classification"
+name = "Question state classification"
+value = "answered / visible-unanswered / hidden-not-applicable"
+
+[[variables]]
+id = "review_coverage"
+name = "Reviewer-visible question coverage"
+value = "Only answered items shown in current result sections"
+
+[[variables]]
+id = "score_completeness"
+name = "Scored-question completion state"
+value = "Unknown until applicable scored questions are checked"
+
+[[consequences]]
+id = "false_missing_alert"
+description = "A hidden non-applicable question could incorrectly be listed as unanswered in a proposed solution; not observed in the existing UI."
+
+[[consequences]]
+id = "silent_missing_item"
+description = "A visible but blank question may be absent from results, reducing reviewer ability to identify incompleteness. Observed for impact27 in the local UI."
+
+[[consequences]]
+id = "unqualified_impact_level"
+description = "A displayed impact level may need an incompleteness warning if applicable scored questions are unanswered; direction/magnitude unverified."
+
+[[dependencies]]
+id = "d1"
+source_id = "presence_equals_applicability"
+target_id = "response_classification"
+rationale = "Issue says visibleIf makes absence ambiguous; page and question visibility determine applicability."
+claim_basis = "model_derived"
+uncertainty = "model"
+evidence_references = ["canada-ca/aia-eia-js#1124", "src/survey-enfr.json:2997-3039"]
+
+[[dependencies]]
+id = "d2"
+source_id = "response_classification"
+target_id = "false_missing_alert"
+rationale = "If a hidden branch is treated as skipped, a reviewer receives a false-positive missing alert; this is a design hazard, not an observed defect."
+claim_basis = "hypothetical"
+uncertainty = "epistemic"
+
+[[dependencies]]
+id = "d3"
+source_id = "answered_only_review_suffices"
+target_id = "review_coverage"
+rationale = "The result arrays derive from getPlainData(includeEmpty:false), so missing entries do not appear in the rendered lists."
+claim_basis = "evidence_supported"
+evidence_references = ["src/store.ts:307-319", "src/store.ts:354-455", "src/views/Results.vue:93-123"]
+
+[[dependencies]]
+id = "d4"
+source_id = "review_coverage"
+target_id = "silent_missing_item"
+rationale = "The issue reports missing items and the local browser test confirmed a blank visible impact27 does not appear in results."
+claim_basis = "evidence_supported"
+evidence_references = ["canada-ca/aia-eia-js#1124", "ui-test.md"]
+
+[[dependencies]]
+id = "d5"
+source_id = "zero_equals_no_risk"
+target_id = "score_completeness"
+rationale = "getValue(undefined) returns 0 while final score iterates scored question names; effect on correct level cannot be inferred."
+claim_basis = "model_derived"
+evidence_references = ["src/store.ts:61-79", "src/store.ts:147-207", "src/store.ts:321-329"]
+
+[[dependencies]]
+id = "d6"
+source_id = "score_completeness"
+target_id = "unqualified_impact_level"
+rationale = "If a visible scored answer is missing, a numerical impact level without a completeness indicator may be misread as settled. The actual level shift needs a fixture."
+claim_basis = "hypothetical"
+uncertainty = "epistemic"
+
+[[dependencies]]
+id = "d7"
+source_id = "response_classification"
+target_id = "score_completeness"
+rationale = "Only currently applicable scored questions should count as unanswered; hidden branch relevance must be checked at runtime."
+claim_basis = "hypothetical"
+uncertainty = "epistemic"

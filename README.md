@@ -157,6 +157,14 @@ See the [current roadmap](docs/roadmap.md) and
 [market validation guide](docs/market-validation.md). Archived sprint and funding
 notes are in [docs/archive/](docs/archive/).
 
+## External-issue pilot
+
+The [AIA #1124 pilot](examples/aia_issue_1124/README.md) records a bounded
+comparison of an ordinary review and a Scenario-assisted review, plus a manual
+web-UI check and [feedback to the upstream maintainers](https://github.com/canada-ca/aia-eia-js/issues/1124#issuecomment-7554029441).
+It does **not** show that Scenario gives better feedback than ordinary review.
+The model remains an unreviewed exploratory draft, not an approved report.
+
 ## Contribute
 
 The highest-value contributions are:

@@ -1,0 +1,130 @@
+{
+  "issue": "canada-ca/aia-eia-js#1124",
+  "source_commit": "b62573389db4946b4d70b7fa62c4ca8d9990dba3",
+  "review_status": "draft",
+  "warning": "Analyst-authored graph reachability is not causality or a measured outcome.",
+  "traces": {
+    "presence_equals_applicability": {
+      "reachable_targets": [
+        "response_classification",
+        "false_missing_alert",
+        "score_completeness",
+        "unqualified_impact_level"
+      ],
+      "paths": [
+        {
+          "nodes": [
+            "presence_equals_applicability",
+            "response_classification"
+          ],
+          "dependencies": [
+            "d1"
+          ]
+        },
+        {
+          "nodes": [
+            "presence_equals_applicability",
+            "response_classification",
+            "false_missing_alert"
+          ],
+          "dependencies": [
+            "d1",
+            "d2"
+          ]
+        },
+        {
+          "nodes": [
+            "presence_equals_applicability",
+            "response_classification",
+            "score_completeness"
+          ],
+          "dependencies": [
+            "d1",
+            "d7"
+          ]
+        },
+        {
+          "nodes": [
+            "presence_equals_applicability",
+            "response_classification",
+            "score_completeness",
+            "unqualified_impact_level"
+          ],
+          "dependencies": [
+            "d1",
+            "d7",
+            "d6"
+          ]
+        }
+      ],
+      "status_change": {
+        "from": "active",
+        "to": "challenged"
+      }
+    },
+    "zero_equals_no_risk": {
+      "reachable_targets": [
+        "score_completeness",
+        "unqualified_impact_level"
+      ],
+      "paths": [
+        {
+          "nodes": [
+            "zero_equals_no_risk",
+            "score_completeness"
+          ],
+          "dependencies": [
+            "d5"
+          ]
+        },
+        {
+          "nodes": [
+            "zero_equals_no_risk",
+            "score_completeness",
+            "unqualified_impact_level"
+          ],
+          "dependencies": [
+            "d5",
+            "d6"
+          ]
+        }
+      ],
+      "status_change": {
+        "from": "active",
+        "to": "challenged"
+      }
+    },
+    "answered_only_review_suffices": {
+      "reachable_targets": [
+        "review_coverage",
+        "silent_missing_item"
+      ],
+      "paths": [
+        {
+          "nodes": [
+            "answered_only_review_suffices",
+            "review_coverage"
+          ],
+          "dependencies": [
+            "d3"
+          ]
+        },
+        {
+          "nodes": [
+            "answered_only_review_suffices",
+            "review_coverage",
+            "silent_missing_item"
+          ],
+          "dependencies": [
+            "d3",
+            "d4"
+          ]
+        }
+      ],
+      "status_change": {
+        "from": "active",
+        "to": "challenged"
+      }
+    }
+  }
+}
