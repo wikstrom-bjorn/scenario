@@ -95,6 +95,26 @@ python3 -m unittest discover -s backend/tests -v
 python3 examples/citizen_triage_demo.py
 ```
 
+A small, local, **human-reviewed** project workflow is also available:
+
+```sh
+scenario init my-project.toml
+# Edit the project definition; verify its assumptions, links and sources.
+# Only then set [project] review_status = "approved".
+scenario validate my-project.toml
+scenario report my-project.toml example_assumption --output baseline.html
+scenario compare my-project.toml example_assumption --status challenged --output comparison.html
+```
+
+Replace `example_assumption` with an assumption ID in your own model. `init` and
+report generation refuse to overwrite existing files; choose a fresh output path.
+Drafts are rejected by `validate`, `report` and `compare` until the review marker
+is explicitly changed. The marker records an
+acknowledgement, **not** evidence that the assertions are true or a compliance
+certification. `compare` shows the changed assumption and structurally reachable
+paths; it does not recalculate a forecast for the alternative. Never publish
+confidential project definitions or personally identifying data.
+
 Open `examples/citizen-triage-report.html` in a browser.
 
 Ask a local Ollama model about a serialized report context:
