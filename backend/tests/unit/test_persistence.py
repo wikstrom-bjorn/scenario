@@ -1,14 +1,26 @@
 """Tests for persistence layer"""
 
+import sqlite3
 import unittest
-from uuid import uuid4
+from datetime import UTC, datetime
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from scenario_core import (
     Assumption,
     AssumptionStatus,
+    Bisociation,
+    EvidenceKind,
+    EvidenceSource,
+    ExternalUpdate,
+    FutureScenario,
     ProjectModelState,
+    ScenarioKind,
     ScenarioState,
+    TimeHorizon,
     Variable,
+    challenge_assumption,
+    create_baseline_scenario,
 )
 from scenario_core.persistence import ScenarioRepository
 
@@ -126,6 +138,120 @@ class PersistenceTest(unittest.TestCase):
         self.assertEqual(loaded.title, scenario.title)
         self.assertEqual(loaded.project_state_id, self.sample_project_state.state_id)
 
+    def test_full_scenario_round_trip_preserves_operations_and_enums(self) -> None:
+        self.repo.save_project_model(self.sample_project_state)
+        baseline = create_baseline_scenario(
+            self.sample_project_state,
+            scenario_id="baseline",
+            state_id="baseline-state",
+        )
+        branch = challenge_assumption(
+            baseline,
+            self.sample_project_state,
+            operation_id="challenge-oversight",
+            new_scenario_id="challenged",
+            new_state_id="challenged-state",
+            assumption_id="assumption_1",
+            status=AssumptionStatus.CHALLENGED,
+        )
+        self.repo.save_scenario(branch.state)
+
+        loaded = self.repo.load_scenario("challenged")
+
+        self.assertEqual(loaded, branch.state)
+        self.assertIsInstance(
+            dict(loaded.assumption_status_overrides)["assumption_1"],
+            AssumptionStatus,
+        )
+        self.assertIsInstance(
+            loaded.operation_history[0].command.new_assumption_status,
+            AssumptionStatus,
+        )
+
+    def test_project_round_trip_preserves_external_update_timestamp(self) -> None:
+        recorded_at = datetime(2026, 11, 13, 17, 3, 25, tzinfo=UTC)
+        state = ProjectModelState(
+            project_id=self.sample_project_state.project_id,
+            state_id="state-with-update",
+            version=2,
+            assumptions=self.sample_project_state.assumptions,
+            variables=self.sample_project_state.variables,
+            dependencies=self.sample_project_state.dependencies,
+            consequences=self.sample_project_state.consequences,
+            risk_assessments=self.sample_project_state.risk_assessments,
+            external_updates=(
+                ExternalUpdate(
+                    id="municipal-code-update",
+                    summary="The applicable municipal code changed.",
+                    source_reference="https://example.org/code-change",
+                    affected_entity_ids=("assumption_1",),
+                    recorded_at=recorded_at,
+                ),
+            ),
+        )
+        self.repo.save_project_model(state)
+
+        loaded = self.repo.load_project_model_by_state_id("state-with-update")
+
+        self.assertEqual(loaded, state)
+        self.assertEqual(loaded.external_updates[0].recorded_at, recorded_at)
+
+    def test_project_round_trip_preserves_research_and_future_layers(self) -> None:
+        recorded_at = datetime(2026, 12, 9, 9, 0, tzinfo=UTC)
+        state = ProjectModelState(
+            project_id="advanced-project",
+            state_id="advanced-state-v1",
+            version=1,
+            assumptions=(Assumption("a", "An evidence-linked assumption."),),
+            variables=(),
+            dependencies=(),
+            evidence_sources=(
+                EvidenceSource(
+                    id="study",
+                    title="Relevant empirical study",
+                    source_reference="https://example.org/study",
+                    kind=EvidenceKind.EMPIRICAL_STUDY,
+                    summary="A study supports the assumption.",
+                    published_at=recorded_at,
+                    retrieved_at=recorded_at,
+                    supports_entity_ids=("a",),
+                ),
+            ),
+            future_scenarios=(
+                FutureScenario(
+                    id="if-a-changes",
+                    title="The assumption changes",
+                    kind=ScenarioKind.IF,
+                    premise="The assumption no longer holds.",
+                    expected_effect="Connected analysis requires review.",
+                    horizon=TimeHorizon.ONE_YEAR,
+                    related_entity_ids=("a",),
+                ),
+            ),
+            bisociations=(
+                Bisociation(
+                    id="cross-domain",
+                    title="Cross-domain mechanism",
+                    domain_a="Technology",
+                    concept_a="Automation",
+                    domain_b="Sociology",
+                    concept_b="Professional learning",
+                    mechanism="Automation changes opportunities for repeated judgement.",
+                    novelty=0.7,
+                    mechanism_plausibility=0.8,
+                    evidence_support=0.5,
+                    potential_impact=0.7,
+                    distance_without_bridge=0.6,
+                    related_entity_ids=("a",),
+                ),
+            ),
+        )
+        self.repo.save_project_model(state)
+
+        loaded = self.repo.load_project_model("advanced-project")
+
+        self.assertEqual(loaded, state)
+
     def test_list_scenarios_for_project(self) -> None:
         """Test listing all scenarios for a project"""
         # Save project
@@ -187,6 +313,83 @@ class PersistenceTest(unittest.TestCase):
         self.assertEqual(ops[0][1], op1_data)
         self.assertEqual(ops[1][0], "modify_variable")
         self.assertEqual(ops[1][1], op2_data)
+
+    def test_operations_remain_visible_across_scenario_versions(self) -> None:
+        self.repo.save_project_model(self.sample_project_state)
+        for version in (1, 2):
+            self.repo.save_scenario(
+                ScenarioState(
+                    scenario_id="scenario-chain",
+                    state_id=f"scenario-chain-v{version}",
+                    title=f"Version {version}",
+                    project_state_id=self.sample_project_state.state_id,
+                    parent_state_id=(
+                        None if version == 1 else "scenario-chain-v1"
+                    ),
+                    version=version,
+                )
+            )
+            self.repo.save_operation(
+                "scenario-chain",
+                "test-operation",
+                {"version": version},
+            )
+
+        operations = self.repo.get_scenario_operations("scenario-chain")
+
+        self.assertEqual(
+            operations,
+            [
+                ("test-operation", {"version": 1}),
+                ("test-operation", {"version": 2}),
+            ],
+        )
+
+    def test_migrates_legacy_unique_scenario_id_constraint(self) -> None:
+        with TemporaryDirectory() as temporary_directory:
+            database = Path(temporary_directory) / "legacy.db"
+            connection = sqlite3.connect(database)
+            connection.executescript(
+                """
+                CREATE TABLE scenarios (
+                    id VARCHAR(255) NOT NULL PRIMARY KEY,
+                    scenario_id VARCHAR(255) NOT NULL UNIQUE,
+                    state_id VARCHAR(255) NOT NULL UNIQUE,
+                    project_id VARCHAR(255) NOT NULL,
+                    title VARCHAR(255) NOT NULL,
+                    data TEXT NOT NULL,
+                    created_at DATETIME NOT NULL,
+                    updated_at DATETIME
+                );
+                """
+            )
+            connection.close()
+
+            repository = ScenarioRepository(f"sqlite:///{database}")
+            try:
+                repository.save_project_model(self.sample_project_state)
+                for version in (1, 2):
+                    repository.save_scenario(
+                        ScenarioState(
+                            scenario_id="migrated-scenario",
+                            state_id=f"migrated-state-{version}",
+                            title=f"Version {version}",
+                            project_state_id=self.sample_project_state.state_id,
+                            parent_state_id=(
+                                None
+                                if version == 1
+                                else "migrated-state-1"
+                            ),
+                            version=version,
+                        )
+                    )
+
+                self.assertEqual(
+                    repository.load_scenario("migrated-scenario").version,
+                    2,
+                )
+            finally:
+                repository.close()
 
     def test_nonexistent_project_returns_none(self) -> None:
         """Test that loading a nonexistent project returns None"""

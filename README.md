@@ -45,26 +45,47 @@ The first Python prototype demonstrates:
 - Replay of recorded operations to reproduce a state.
 - Recording a sourced external update and flagging connected risk assessments for review.
 - Versioned risk reviews that preserve mitigation and residual-risk decisions.
+- SQLite persistence with exact round-trip preservation of state, enums, timestamps,
+  operation history and external updates.
+- Evidence assessments with explicit source type, relevance, reliability,
+  methodological quality and conflicting findings.
+- IF/WHEN scenarios with observable triggers, horizons and response actions.
+- Historical-event transfer assessments and human-reviewed bisociation candidates.
+- Self-contained HTML decision briefs with impact paths, scenario priorities,
+  evidence status, historical perspective and a proposed way forward.
 
-It is deliberately small and deterministic. It does **not** yet persist data, calculate
-real-world causal effects, provide a web/API interface or call an AI model. Impact
-tracing identifies connected elements; it does not prove that the claimed causal
-relationships are true.
+The analytical core is deliberately deterministic and reviewable. Numerical outputs
+rank questions and paths; they are not probabilities. Impact tracing identifies
+connected elements and does not prove that the claimed relationships are causal. The
+current prototype has no web/API interface and does not call an AI model.
 
 ## Try it locally
 
-Requires Python 3.11 or newer. No third-party packages are needed for the current core
-tests.
+Requires Python 3.11 or newer. Install the package before running the test suite:
 
 ```sh
-PYTHONPATH=backend/src python3 -m unittest discover -s backend/tests -v
+python3 -m pip install -e .
+python3 -m unittest discover -s backend/tests -v
 ```
+
+Run the local report-chat harness against a JSON context:
+
+```sh
+scenario ask report-context.json "What should the team decide next?" \
+  --provider ollama --model qwen3
+```
+
+The default Ollama endpoint is `http://127.0.0.1:11434/v1`. A remote
+OpenAI-compatible endpoint can be selected with `--provider api --base-url URL`;
+its credential must be provided through `SCENARIO_API_KEY` or `--api-key-env`.
+Models can only propose structured operations. Scenario remains responsible for
+validation, persistence and human approval.
 
 ## Project map
 
 ```text
-backend/src/scenario_core/  Domain models and analytical operations
-backend/tests/              Unit and end-to-end acceptance tests
+backend/src/scenario_core/  Domain models, analysis, persistence and HTML reports
+backend/tests/              Unit, regression and end-to-end acceptance tests
 docs/market-validation.md   Interview guide and market-research framework
 ```
 

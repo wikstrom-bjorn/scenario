@@ -7,6 +7,12 @@ name = "scenario"
 version = "0.1.0"
 description = "Deterministic core prototype for scenario and counterfactual analysis"
 requires-python = ">=3.11"
+dependencies = [
+    "sqlalchemy>=2.0",
+]
+
+[project.scripts]
+scenario = "scenario_core.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["backend/src"]

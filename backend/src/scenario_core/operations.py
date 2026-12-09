@@ -5,9 +5,12 @@ from dataclasses import dataclass, replace
 
 from .models import (
     AssumptionStatus,
+    Bisociation,
     CounterfactualCommand,
     Dependency,
     ExternalUpdate,
+    FutureScenario,
+    HistoricalEvent,
     OperationRecord,
     ProjectModelState,
     RiskStatus,
@@ -39,6 +42,59 @@ class ImpactReport:
     @property
     def affected_node_ids(self) -> tuple[str, ...]:
         return tuple(path.target_id for path in self.paths)
+
+
+@dataclass(frozen=True, slots=True)
+class EvidenceAssessment:
+    entity_id: str
+    balance: float
+    strength: float
+    supporting_source_ids: tuple[str, ...]
+    contradicting_source_ids: tuple[str, ...]
+    conflicting_source_count: int
+
+
+@dataclass(frozen=True, slots=True)
+class RankedImpactPath:
+    path: ImpactPath
+    impact_index: float
+    basis: tuple[str, ...]
+    uncertainty: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class HistoricalTransferAssessment:
+    event: HistoricalEvent
+    score: float
+    transferable: bool
+    component_scores: tuple[tuple[str, float], ...]
+
+
+@dataclass(frozen=True, slots=True)
+class BisociationAssessment:
+    bisociation: Bisociation
+    score: float
+    ready_for_review: bool
+
+
+@dataclass(frozen=True, slots=True)
+class PrioritizedScenario:
+    scenario: FutureScenario
+    priority_index: float
+    affected_entity_ids: tuple[str, ...]
+    affected_risk_ids: tuple[str, ...]
+    action_coverage: bool
+
+
+@dataclass(frozen=True, slots=True)
+class DecisionBrief:
+    project_state_id: str
+    source_id: str
+    ranked_paths: tuple[RankedImpactPath, ...]
+    evidence_assessments: tuple[EvidenceAssessment, ...]
+    prioritized_scenarios: tuple[PrioritizedScenario, ...]
+    historical_assessments: tuple[HistoricalTransferAssessment, ...]
+    bisociation_assessments: tuple[BisociationAssessment, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,6 +199,249 @@ def trace_impacts(project_state: ProjectModelState, source_id: str) -> ImpactRep
             queue.append((target_id, next_nodes, next_dependencies))
 
     return ImpactReport(source_id=source_id, paths=tuple(paths))
+
+
+def assess_evidence(
+    project_state: ProjectModelState, entity_id: str
+) -> EvidenceAssessment:
+    known_ids = {
+        node.id
+        for node in (
+            *project_state.assumptions,
+            *project_state.variables,
+            *project_state.consequences,
+        )
+    }
+    if entity_id not in known_ids:
+        raise ValueError(f"Unknown evidence target {entity_id!r}.")
+
+    supporting: list[tuple[str, float]] = []
+    contradicting: list[tuple[str, float]] = []
+    for source in project_state.evidence_sources:
+        weight = source.relevance * source.reliability * source.methodological_quality
+        if entity_id in source.supports_entity_ids:
+            supporting.append((source.id, weight))
+        if entity_id in source.contradicts_entity_ids:
+            contradicting.append((source.id, weight))
+
+    support_weight = sum(weight for _, weight in supporting)
+    contradiction_weight = sum(weight for _, weight in contradicting)
+    total_weight = support_weight + contradiction_weight
+    balance = (
+        (support_weight - contradiction_weight) / total_weight
+        if total_weight
+        else 0.0
+    )
+    candidate_ids = {
+        source_id for source_id, _ in (*supporting, *contradicting)
+    }
+    conflict_count = sum(
+        bool(candidate_ids.intersection(source.conflicts_with_source_ids))
+        for source in project_state.evidence_sources
+        if source.id in candidate_ids
+    )
+    return EvidenceAssessment(
+        entity_id=entity_id,
+        balance=balance,
+        strength=min(1.0, total_weight),
+        supporting_source_ids=tuple(source_id for source_id, _ in supporting),
+        contradicting_source_ids=tuple(source_id for source_id, _ in contradicting),
+        conflicting_source_count=conflict_count,
+    )
+
+
+def rank_impact_paths(report: ImpactReport) -> tuple[RankedImpactPath, ...]:
+    basis_weights = {
+        "evidence_supported": 0.95,
+        "model_derived": 0.75,
+        "expert_assessed": 0.65,
+        "hypothetical": 0.35,
+    }
+    uncertainty_weights = {
+        "epistemic": 0.8,
+        "aleatory": 0.85,
+        "model": 0.7,
+        "scenario": 0.75,
+    }
+    ranked = []
+    for path in report.paths:
+        score = 1.0
+        for dependency in path.dependencies:
+            evidence_factor = (
+                1.0
+                if dependency.evidence_references
+                else 0.8
+                if dependency.claim_basis.value != "evidence_supported"
+                else 0.4
+            )
+            score *= (
+                basis_weights[dependency.claim_basis.value]
+                * uncertainty_weights[dependency.uncertainty.value]
+                * evidence_factor
+            )
+        ranked.append(
+            RankedImpactPath(
+                path=path,
+                impact_index=score,
+                basis=tuple(
+                    dependency.claim_basis.value for dependency in path.dependencies
+                ),
+                uncertainty=tuple(
+                    dependency.uncertainty.value for dependency in path.dependencies
+                ),
+            )
+        )
+    return tuple(sorted(ranked, key=lambda item: item.impact_index, reverse=True))
+
+
+def assess_historical_transfer(
+    event: HistoricalEvent,
+    *,
+    context_similarity: float,
+    mechanism_similarity: float,
+    organisational_similarity: float,
+    technological_similarity: float,
+    documented_difference: float,
+) -> HistoricalTransferAssessment:
+    components = (
+        ("context", context_similarity),
+        ("mechanism", mechanism_similarity),
+        ("organisation", organisational_similarity),
+        ("technology", technological_similarity),
+        ("difference", documented_difference),
+    )
+    for name, value in components:
+        if not 0 <= value <= 1:
+            raise ValueError(f"Historical {name} score must be between 0 and 1.")
+    score = (
+        0.2 * context_similarity
+        + 0.4 * mechanism_similarity
+        + 0.2 * organisational_similarity
+        + 0.2 * technological_similarity
+        - 0.2 * documented_difference
+    )
+    normalized = max(0.0, min(1.0, score))
+    return HistoricalTransferAssessment(
+        event=event,
+        score=normalized,
+        transferable=normalized >= 0.6 and mechanism_similarity >= 0.6,
+        component_scores=components,
+    )
+
+
+def assess_bisociation(bisociation: Bisociation) -> BisociationAssessment:
+    score = (
+        0.2 * bisociation.novelty
+        + 0.25 * bisociation.mechanism_plausibility
+        + 0.2 * bisociation.evidence_support
+        + 0.25 * bisociation.potential_impact
+        + 0.1 * (1 - bisociation.distance_without_bridge)
+    )
+    return BisociationAssessment(
+        bisociation=bisociation,
+        score=score,
+        ready_for_review=bisociation.approval_status.value == "proposed"
+        and score >= 0.6
+        and bisociation.mechanism_plausibility >= 0.6
+        and bisociation.evidence_support >= 0.4,
+    )
+
+
+def prioritize_future_scenarios(
+    project_state: ProjectModelState,
+) -> tuple[PrioritizedScenario, ...]:
+    known_action_ids = {action.id for action in project_state.response_actions}
+    risk_results: list[PrioritizedScenario] = []
+    for scenario in project_state.future_scenarios:
+        affected: dict[str, None] = {}
+        ranked_indices = []
+        for entity_id in scenario.related_entity_ids:
+            affected[entity_id] = None
+            report = trace_impacts(project_state, entity_id)
+            for ranked in rank_impact_paths(report):
+                affected[ranked.path.target_id] = None
+                ranked_indices.append(ranked.impact_index)
+        affected_ids = tuple(affected)
+        affected_set = set(affected_ids)
+        affected_risks = tuple(
+            risk.id
+            for risk in project_state.risk_assessments
+            if affected_set.intersection(risk.related_entity_ids)
+        )
+        has_action = (
+            bool(scenario.action_ids)
+            and set(scenario.action_ids) <= known_action_ids
+        )
+        if ranked_indices:
+            impact = max(ranked_indices)
+        else:
+            impact = 0.0
+        risk_factor = min(1.0, len(affected_risks) / 3)
+        action_factor = 1.0 if has_action else 0.0
+        horizon_weight = {
+            "immediate": 1.0,
+            "six_months": 0.9,
+            "one_year": 0.75,
+            "three_years": 0.5,
+            "ten_years": 0.25,
+        }[scenario.horizon.value]
+        observability_factor = 1.0 if scenario.kind.value == "when" else 0.5
+        priority = (
+            0.4 * impact
+            + 0.2 * risk_factor
+            + 0.2 * horizon_weight
+            + 0.1 * action_factor
+            + 0.1 * observability_factor
+        )
+        risk_results.append(
+            PrioritizedScenario(
+                scenario=scenario,
+                priority_index=priority,
+                affected_entity_ids=affected_ids,
+                affected_risk_ids=affected_risks,
+                action_coverage=has_action,
+            )
+        )
+    return tuple(
+        sorted(risk_results, key=lambda item: item.priority_index, reverse=True)
+    )
+
+
+def build_decision_brief(
+    project_state: ProjectModelState,
+    source_id: str,
+    *,
+    historical_scores: dict[str, dict[str, float]] | None = None,
+) -> DecisionBrief:
+    report = trace_impacts(project_state, source_id)
+    entity_ids = dict.fromkeys(report.affected_node_ids)
+    entity_ids[source_id] = None
+    evidence = tuple(assess_evidence(project_state, entity_id) for entity_id in entity_ids)
+    historical_scores = historical_scores or {}
+    historical = []
+    for event in project_state.historical_events:
+        scores = historical_scores.get(
+            event.id,
+            {
+                "context_similarity": 0.5,
+                "mechanism_similarity": 0.5,
+                "organisational_similarity": 0.5,
+                "technological_similarity": 0.5,
+                "documented_difference": 0.5,
+            },
+        )
+        historical.append(assess_historical_transfer(event, **scores))
+    return DecisionBrief(
+        project_state_id=project_state.state_id,
+        source_id=source_id,
+        ranked_paths=rank_impact_paths(report),
+        evidence_assessments=evidence,
+        prioritized_scenarios=prioritize_future_scenarios(project_state),
+        historical_assessments=tuple(historical),
+        bisociation_assessments=tuple(
+            assess_bisociation(item) for item in project_state.bisociations
+        ),
+    )
 
 
 def record_external_update(
