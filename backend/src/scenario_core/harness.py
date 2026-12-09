@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from .eu_ai_act import EU_AI_ACT_PROMPT, load_eu_ai_act_context
 from .models import ProjectModelState
 from .operations import DecisionBrief, build_decision_brief
 from .providers import (
@@ -114,7 +115,7 @@ def validate_draft_proposal(proposal: ModelProposal) -> ModelProposal:
 
 
 def propose_project_draft(
-    source_text: str, *, provider: ModelProvider
+    source_text: str, *, provider: ModelProvider, eu_ai_act: bool = False,
 ) -> ModelProposal:
     """Asks a provider to propose a first-draft project model from unstructured
     text (a README, repo summary, idea document, ...). The result is never
@@ -124,9 +125,12 @@ def propose_project_draft(
     """
     request = ModelRequest(
         task="project_draft",
-        system_prompt=DRAFT_SYSTEM_PROMPT,
+        system_prompt=DRAFT_SYSTEM_PROMPT + (EU_AI_ACT_PROMPT if eu_ai_act else ""),
         question="Propose a draft Scenario project model from the supplied source material.",
-        context={"source_text": source_text},
+        context={
+            "source_text": source_text,
+            **({"eu_ai_act_source": load_eu_ai_act_context()} if eu_ai_act else {}),
+        },
     )
     return validate_draft_proposal(provider.generate(request))
 
@@ -171,7 +175,8 @@ def validate_update_proposal(
 
 
 def propose_external_update(
-    project: ProjectModelState, change_description: str, *, provider: ModelProvider
+    project: ProjectModelState, change_description: str, *,
+    provider: ModelProvider, eu_ai_act: bool = False,
 ) -> ModelProposal:
     """Asks a provider which already-known entities in `project` are plausibly
     affected by `change_description` (e.g. a git log/diff summary). The caller
@@ -190,11 +195,12 @@ def propose_external_update(
     )
     request = ModelRequest(
         task="external_update_proposal",
-        system_prompt=UPDATE_SYSTEM_PROMPT,
+        system_prompt=UPDATE_SYSTEM_PROMPT + (EU_AI_ACT_PROMPT if eu_ai_act else ""),
         question="Which known entities are plausibly affected by this change?",
         context={
             "known_entity_ids": known_entity_ids,
             "change_description": change_description,
+            **({"eu_ai_act_source": load_eu_ai_act_context()} if eu_ai_act else {}),
         },
     )
     return validate_update_proposal(provider.generate(request), known_entity_ids)
@@ -257,6 +263,7 @@ class ScenarioHarness:
         question: str,
         *,
         provider: ModelProvider | None = None,
+        eu_ai_act: bool = False,
     ) -> ModelProposal:
         if provider is None:
             if self.router is None:
@@ -264,9 +271,10 @@ class ScenarioHarness:
             provider = self.router.provider_for("report_chat")
         request = ModelRequest(
             task="report_chat",
-            system_prompt=REPORT_SYSTEM_PROMPT,
+            system_prompt=REPORT_SYSTEM_PROMPT + (EU_AI_ACT_PROMPT if eu_ai_act else ""),
             question=question,
             context={
+                **({"eu_ai_act_source": load_eu_ai_act_context()} if eu_ai_act else {}),
                 "project": {
                     "project_id": project.project_id,
                     "state_id": project.state_id,

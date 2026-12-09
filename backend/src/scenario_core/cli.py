@@ -5,11 +5,19 @@ import json
 from html import escape
 from pathlib import Path
 
-from .harness import REPORT_SYSTEM_PROMPT, ModelRouter, TaskRoute, validate_report_proposal
+from .eu_ai_act import EU_AI_ACT_PROMPT, load_eu_ai_act_context
+from .harness import (
+    REPORT_SYSTEM_PROMPT,
+    ModelRouter,
+    TaskRoute,
+    validate_report_proposal,
+)
 from .loader import load_project_from_toml, write_project_template
 from .models import AssumptionStatus
 from .operations import (
-    build_decision_brief, challenge_assumption, compare_scenarios,
+    build_decision_brief,
+    challenge_assumption,
+    compare_scenarios,
     create_baseline_scenario,
 )
 from .providers import MockProvider, ModelRequest
@@ -40,6 +48,7 @@ def build_parser() -> argparse.ArgumentParser:
     ask.add_argument("--model", default="qwen3")
     ask.add_argument("--base-url")
     ask.add_argument("--api-key-env", default="SCENARIO_API_KEY")
+    ask.add_argument("--eu-ai-act", action="store_true", help="Fetch and apply the European Commission AI Act perspective (requires network).")
     return parser
 
 
@@ -107,11 +116,17 @@ def main() -> None:
                     model=args.model, base_url=args.base_url, api_key_env=args.api_key_env,
                 )
                 provider = ModelRouter({"report_chat": route}).provider_for("report_chat")
+            source = load_eu_ai_act_context() if args.eu_ai_act else None
+            if source is not None:
+                context["eu_ai_act_source"] = source
             proposal = validate_report_proposal(provider.generate(ModelRequest(
-                task="report_chat", system_prompt=REPORT_SYSTEM_PROMPT,
+                task="report_chat", system_prompt=REPORT_SYSTEM_PROMPT + (EU_AI_ACT_PROMPT if source else ""),
                 question=args.question, context=context,
             )))
-            print(json.dumps(proposal.structured, indent=2, ensure_ascii=False))
+            result = dict(proposal.structured)
+            if source is not None:
+                result["source_context"] = {key: source[key] for key in ("url", "retrieved_at", "sha256")}
+            print(json.dumps(result, indent=2, ensure_ascii=False))
     except (OSError, ValueError, TypeError) as error:
         parser.exit(2, f"scenario: {error}\n")
 

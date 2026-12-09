@@ -124,6 +124,25 @@ scenario ask report-context.json "What should the team decide next?" \
   --provider ollama --model qwen3
 ```
 
+Opt into a sourced **EU AI Act perspective** when asking about a report:
+
+```sh
+scenario ask report-context.json "Which EU AI Act questions need review?" \
+  --provider ollama --model qwen3 --eu-ai-act
+```
+
+With `--eu-ai-act`, Scenario fetches the [European Commission policy overview](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)
+before the model call, includes its extracted main text and URL in the request,
+and returns retrieval time and content hash in `source_context`. If it cannot
+fetch usable HTML, it stops instead of pretending the source was read. Without
+the switch, no page is fetched. The same opt-in is available to integrations via
+`ScenarioHarness.ask_report(..., eu_ai_act=True)` and
+`propose_project_draft(..., eu_ai_act=True)` and
+`propose_external_update(..., eu_ai_act=True)`. This is a prompt-and-source mode,
+**not** a legal compliance assessment: the overview is not the full regulation,
+and model citations and interpretations still require human verification. The
+`mock` provider only demonstrates wiring; it does not analyze the policy.
+
 The default Ollama endpoint is `http://127.0.0.1:11434/v1`. An OpenAI-compatible
 endpoint can be selected with `--provider api --base-url URL`. Credentials come from
 `SCENARIO_API_KEY` unless another environment variable is selected.
