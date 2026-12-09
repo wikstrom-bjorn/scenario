@@ -750,6 +750,21 @@ A scenario may have low estimated probability but extremely high potential impac
 
 These dimensions should remain independently visible rather than being hidden in one aggregate risk score.
 
+> **Implementation note (2026-12-09):** the first prototype of `rank_impact_paths` /
+> `prioritize_future_scenarios` violated this principle — it multiplied confidence
+> factors along a dependency chain and called the result "impact," so a long,
+> low-confidence chain to a severe outcome scored the same as a short,
+> low-confidence chain to a trivial one. `scenario_core.operations` now tracks
+> `confidence_index` and `severity_index` separately (via `Dependency.severity`),
+> combines them into `impact_index` only as a last step, and exposes both numbers
+> in the report and the model-chat context — not just the product. Scoring
+> constants also moved into an overridable `ScoringWeights` object, and
+> `assess_scenario_priority_sensitivity` reports whether a scenario's rank holds
+> under reasonable variation of those weights. The full technical-dimension
+> breakdown above (economic, organisational, human, social, political, ethical,
+> environmental) is not yet modeled — `severity` is currently a single
+> author-assessed number per dependency, not a vector across these dimensions.
+
 # 10. Suggested Technology Stack
 
 The technology stack should prioritise maintainability, modularity and model independence.

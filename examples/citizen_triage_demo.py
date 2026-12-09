@@ -19,6 +19,7 @@ from scenario_core import (
     TimeHorizon,
     UncertaintyType,
     Variable,
+    assess_scenario_priority_sensitivity,
     build_decision_brief,
     write_decision_report,
 )
@@ -69,6 +70,7 @@ def build_project() -> ProjectModelState:
                 "Represented language patterns support correct routing.",
                 claim_basis=ClaimBasis.EVIDENCE_SUPPORTED,
                 evidence_references=(source_url,),
+                severity=0.4,
             ),
             Dependency(
                 "routing-to-delay",
@@ -76,6 +78,7 @@ def build_project() -> ProjectModelState:
                 "response_delay",
                 "Correct initial routing reduces repeated transfers and delay.",
                 claim_basis=ClaimBasis.EXPERT_ASSESSED,
+                severity=0.5,
             ),
             Dependency(
                 "delay-to-access",
@@ -83,6 +86,7 @@ def build_project() -> ProjectModelState:
                 "service_access",
                 "Long delays can obstruct timely access to the intended service.",
                 claim_basis=ClaimBasis.HYPOTHETICAL,
+                severity=0.75,
             ),
             Dependency(
                 "review-to-capacity",
@@ -90,6 +94,7 @@ def build_project() -> ProjectModelState:
                 "review_capacity",
                 "Meaningful escalation depends on available review capacity.",
                 claim_basis=ClaimBasis.MODEL_DERIVED,
+                severity=0.5,
             ),
             Dependency(
                 "capacity-to-trust",
@@ -97,6 +102,7 @@ def build_project() -> ProjectModelState:
                 "institutional_trust",
                 "Visible and meaningful review can support trust in the process.",
                 claim_basis=ClaimBasis.EXPERT_ASSESSED,
+                severity=0.65,
             ),
             Dependency(
                 "access-to-trust",
@@ -104,6 +110,7 @@ def build_project() -> ProjectModelState:
                 "institutional_trust",
                 "Accessible complaint handling can support institutional trust.",
                 claim_basis=ClaimBasis.EXPERT_ASSESSED,
+                severity=0.6,
             ),
         ),
         risk_assessments=(
@@ -250,11 +257,13 @@ def main() -> None:
         },
     )
     output = Path(__file__).with_name("citizen-triage-report.html")
+    sensitivity = assess_scenario_priority_sensitivity(project)
     write_decision_report(
         output,
         project,
         brief,
         title="Scenario example: AI-assisted citizen grievance triage",
+        sensitivity=sensitivity,
     )
     print(output)
 

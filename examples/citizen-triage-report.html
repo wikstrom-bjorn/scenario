@@ -29,7 +29,7 @@
     .node-label { fill: var(--ink); font-size: 10px; font-weight: 700; }
     .node-id { fill: var(--muted); font-size: 9px; }
     .score, .index { color: var(--warn); fill: var(--warn); font-weight: 700; }
-    .scenario, .action, .historical, .bisociation, .path {
+    .scenario, .action, .historical, .bisociation, .path, .sensitivity {
       background: var(--panel); border: 1px solid var(--line);
       padding: 18px; margin: 14px 0; break-inside: avoid;
     }
@@ -57,36 +57,51 @@
   <div class="notice">
     Impact and candidate scores are transparent ranking aids, not probabilities.
     Causal claims, historical transfer, and bisociations require human review.
+    Every impact figure is shown as <b>confidence &times; severity</b>: confidence
+    reflects how much to trust the claimed chain of dependencies (it decreases
+    with chain length and weaker evidence), while severity reflects how bad the
+    outcome would be if the chain holds (it does not decrease with chain
+    length). Read both components, not just the combined number — a low
+    combined score can mean "unlikely chain" or "uncertain but severe," and
+    those call for different responses.
   </div>
 
   <section>
     <h2>1. Impact map</h2>
-    <svg class="impact-map" viewBox="0 0 920 406" role="img" aria-label="Ranked impact paths"><rect x="20" y="28" width="150" height="44" rx="8" class="node"/><text x="95" y="46" text-anchor="middle" class="node-label">The model represents ...</text><text x="95" y="62" text-anchor="middle" class="node-id">language_coverage</text><line x1="170" y1="50" x2="230" y2="50" class="edge"/><polygon points="223,45 230,50 223,55" class="arrow"/><rect x="230" y="28" width="150" height="44" rx="8" class="node"/><text x="305" y="46" text-anchor="middle" class="node-label">Correct department ro...</text><text x="305" y="62" text-anchor="middle" class="node-id">routing_accuracy</text><text x="890" y="95" text-anchor="end" class="score">impact index 0.66</text><rect x="20" y="120" width="150" height="44" rx="8" class="node"/><text x="95" y="138" text-anchor="middle" class="node-label">The model represents ...</text><text x="95" y="154" text-anchor="middle" class="node-id">language_coverage</text><line x1="170" y1="142" x2="230" y2="142" class="edge"/><polygon points="223,137 230,142 223,147" class="arrow"/><rect x="230" y="120" width="150" height="44" rx="8" class="node"/><text x="305" y="138" text-anchor="middle" class="node-label">Correct department ro...</text><text x="305" y="154" text-anchor="middle" class="node-id">routing_accuracy</text><line x1="380" y1="142" x2="440" y2="142" class="edge"/><polygon points="433,137 440,142 433,147" class="arrow"/><rect x="440" y="120" width="150" height="44" rx="8" class="node"/><text x="515" y="138" text-anchor="middle" class="node-label">Response delay</text><text x="515" y="154" text-anchor="middle" class="node-id">response_delay</text><text x="890" y="187" text-anchor="end" class="score">impact index 0.24</text><rect x="20" y="212" width="150" height="44" rx="8" class="node"/><text x="95" y="230" text-anchor="middle" class="node-label">The model represents ...</text><text x="95" y="246" text-anchor="middle" class="node-id">language_coverage</text><line x1="170" y1="234" x2="230" y2="234" class="edge"/><polygon points="223,229 230,234 223,239" class="arrow"/><rect x="230" y="212" width="150" height="44" rx="8" class="node"/><text x="305" y="230" text-anchor="middle" class="node-label">Correct department ro...</text><text x="305" y="246" text-anchor="middle" class="node-id">routing_accuracy</text><line x1="380" y1="234" x2="440" y2="234" class="edge"/><polygon points="433,229 440,234 433,239" class="arrow"/><rect x="440" y="212" width="150" height="44" rx="8" class="node"/><text x="515" y="230" text-anchor="middle" class="node-label">Response delay</text><text x="515" y="246" text-anchor="middle" class="node-id">response_delay</text><line x1="590" y1="234" x2="650" y2="234" class="edge"/><polygon points="643,229 650,234 643,239" class="arrow"/><rect x="650" y="212" width="150" height="44" rx="8" class="node"/><text x="725" y="230" text-anchor="middle" class="node-label">Citizens reach the re...</text><text x="725" y="246" text-anchor="middle" class="node-id">service_access</text><text x="890" y="279" text-anchor="end" class="score">impact index 0.05</text><rect x="20" y="304" width="150" height="44" rx="8" class="node"/><text x="95" y="322" text-anchor="middle" class="node-label">The model represents ...</text><text x="95" y="338" text-anchor="middle" class="node-id">language_coverage</text><line x1="170" y1="326" x2="230" y2="326" class="edge"/><polygon points="223,321 230,326 223,331" class="arrow"/><rect x="230" y="304" width="150" height="44" rx="8" class="node"/><text x="305" y="322" text-anchor="middle" class="node-label">Correct department ro...</text><text x="305" y="338" text-anchor="middle" class="node-id">routing_accuracy</text><line x1="380" y1="326" x2="440" y2="326" class="edge"/><polygon points="433,321 440,326 433,331" class="arrow"/><rect x="440" y="304" width="150" height="44" rx="8" class="node"/><text x="515" y="322" text-anchor="middle" class="node-label">Response delay</text><text x="515" y="338" text-anchor="middle" class="node-id">response_delay</text><line x1="590" y1="326" x2="650" y2="326" class="edge"/><polygon points="643,321 650,326 643,331" class="arrow"/><rect x="650" y="304" width="150" height="44" rx="8" class="node"/><text x="725" y="322" text-anchor="middle" class="node-label">Citizens reach the re...</text><text x="725" y="338" text-anchor="middle" class="node-id">service_access</text><line x1="800" y1="326" x2="860" y2="326" class="edge"/><polygon points="853,321 860,326 853,331" class="arrow"/><rect x="860" y="304" width="150" height="44" rx="8" class="node"/><text x="935" y="322" text-anchor="middle" class="node-label">Citizens retain trust...</text><text x="935" y="338" text-anchor="middle" class="node-id">institutional_trust</text><text x="890" y="371" text-anchor="end" class="score">impact index 0.02</text></svg>
+    <svg class="impact-map" viewBox="0 0 920 406" role="img" aria-label="Ranked impact paths"><rect x="20" y="28" width="150" height="44" rx="8" class="node"/><text x="95" y="46" text-anchor="middle" class="node-label">The model represents ...</text><text x="95" y="62" text-anchor="middle" class="node-id">language_coverage</text><line x1="170" y1="50" x2="230" y2="50" class="edge"/><polygon points="223,45 230,50 223,55" class="arrow"/><rect x="230" y="28" width="150" height="44" rx="8" class="node"/><text x="305" y="46" text-anchor="middle" class="node-label">Correct department ro...</text><text x="305" y="62" text-anchor="middle" class="node-id">routing_accuracy</text><text x="890" y="85" text-anchor="end" class="score">impact 0.27 (confidence 0.66 &times; severity 0.40)</text><rect x="20" y="120" width="150" height="44" rx="8" class="node"/><text x="95" y="138" text-anchor="middle" class="node-label">The model represents ...</text><text x="95" y="154" text-anchor="middle" class="node-id">language_coverage</text><line x1="170" y1="142" x2="230" y2="142" class="edge"/><polygon points="223,137 230,142 223,147" class="arrow"/><rect x="230" y="120" width="150" height="44" rx="8" class="node"/><text x="305" y="138" text-anchor="middle" class="node-label">Correct department ro...</text><text x="305" y="154" text-anchor="middle" class="node-id">routing_accuracy</text><line x1="380" y1="142" x2="440" y2="142" class="edge"/><polygon points="433,137 440,142 433,147" class="arrow"/><rect x="440" y="120" width="150" height="44" rx="8" class="node"/><text x="515" y="138" text-anchor="middle" class="node-label">Response delay</text><text x="515" y="154" text-anchor="middle" class="node-id">response_delay</text><text x="890" y="177" text-anchor="end" class="score">impact 0.12 (confidence 0.24 &times; severity 0.50)</text><rect x="20" y="212" width="150" height="44" rx="8" class="node"/><text x="95" y="230" text-anchor="middle" class="node-label">The model represents ...</text><text x="95" y="246" text-anchor="middle" class="node-id">language_coverage</text><line x1="170" y1="234" x2="230" y2="234" class="edge"/><polygon points="223,229 230,234 223,239" class="arrow"/><rect x="230" y="212" width="150" height="44" rx="8" class="node"/><text x="305" y="230" text-anchor="middle" class="node-label">Correct department ro...</text><text x="305" y="246" text-anchor="middle" class="node-id">routing_accuracy</text><line x1="380" y1="234" x2="440" y2="234" class="edge"/><polygon points="433,229 440,234 433,239" class="arrow"/><rect x="440" y="212" width="150" height="44" rx="8" class="node"/><text x="515" y="230" text-anchor="middle" class="node-label">Response delay</text><text x="515" y="246" text-anchor="middle" class="node-id">response_delay</text><line x1="590" y1="234" x2="650" y2="234" class="edge"/><polygon points="643,229 650,234 643,239" class="arrow"/><rect x="650" y="212" width="150" height="44" rx="8" class="node"/><text x="725" y="230" text-anchor="middle" class="node-label">Citizens reach the re...</text><text x="725" y="246" text-anchor="middle" class="node-id">service_access</text><text x="890" y="269" text-anchor="end" class="score">impact 0.04 (confidence 0.05 &times; severity 0.75)</text><rect x="20" y="304" width="150" height="44" rx="8" class="node"/><text x="95" y="322" text-anchor="middle" class="node-label">The model represents ...</text><text x="95" y="338" text-anchor="middle" class="node-id">language_coverage</text><line x1="170" y1="326" x2="230" y2="326" class="edge"/><polygon points="223,321 230,326 223,331" class="arrow"/><rect x="230" y="304" width="150" height="44" rx="8" class="node"/><text x="305" y="322" text-anchor="middle" class="node-label">Correct department ro...</text><text x="305" y="338" text-anchor="middle" class="node-id">routing_accuracy</text><line x1="380" y1="326" x2="440" y2="326" class="edge"/><polygon points="433,321 440,326 433,331" class="arrow"/><rect x="440" y="304" width="150" height="44" rx="8" class="node"/><text x="515" y="322" text-anchor="middle" class="node-label">Response delay</text><text x="515" y="338" text-anchor="middle" class="node-id">response_delay</text><line x1="590" y1="326" x2="650" y2="326" class="edge"/><polygon points="643,321 650,326 643,331" class="arrow"/><rect x="650" y="304" width="150" height="44" rx="8" class="node"/><text x="725" y="322" text-anchor="middle" class="node-label">Citizens reach the re...</text><text x="725" y="338" text-anchor="middle" class="node-id">service_access</text><line x1="800" y1="326" x2="860" y2="326" class="edge"/><polygon points="853,321 860,326 853,331" class="arrow"/><rect x="860" y="304" width="150" height="44" rx="8" class="node"/><text x="935" y="322" text-anchor="middle" class="node-label">Citizens retain trust...</text><text x="935" y="338" text-anchor="middle" class="node-id">institutional_trust</text><text x="890" y="361" text-anchor="end" class="score">impact 0.01 (confidence 0.02 &times; severity 0.75)</text></svg>
   </section>
 
   <section>
     <h2>2. Ranked impact paths</h2>
     
         <article class="path">
-          <span class="index">impact 0.66</span>
+          <span class="index">impact 0.27
+            (confidence 0.66
+            &times; severity 0.40)</span>
           <p><b>language_coverage → routing_accuracy</b></p>
           <ul><li>Represented language patterns support correct routing.</li></ul>
         </article>
         
         <article class="path">
-          <span class="index">impact 0.24</span>
+          <span class="index">impact 0.12
+            (confidence 0.24
+            &times; severity 0.50)</span>
           <p><b>language_coverage → routing_accuracy → response_delay</b></p>
           <ul><li>Represented language patterns support correct routing.</li><li>Correct initial routing reduces repeated transfers and delay.</li></ul>
         </article>
         
         <article class="path">
-          <span class="index">impact 0.05</span>
+          <span class="index">impact 0.04
+            (confidence 0.05
+            &times; severity 0.75)</span>
           <p><b>language_coverage → routing_accuracy → response_delay → service_access</b></p>
           <ul><li>Represented language patterns support correct routing.</li><li>Correct initial routing reduces repeated transfers and delay.</li><li>Long delays can obstruct timely access to the intended service.</li></ul>
         </article>
         
         <article class="path">
-          <span class="index">impact 0.02</span>
+          <span class="index">impact 0.01
+            (confidence 0.02
+            &times; severity 0.75)</span>
           <p><b>language_coverage → routing_accuracy → response_delay → service_access → institutional_trust</b></p>
           <ul><li>Represented language patterns support correct routing.</li><li>Correct initial routing reduces repeated transfers and delay.</li><li>Long delays can obstruct timely access to the intended service.</li><li>Accessible complaint handling can support institutional trust.</li></ul>
         </article>
@@ -154,7 +169,10 @@
           <div class="scenario-head">
             <span class="tag">IF</span>
             <strong>Citizen language differs from evaluation data</strong>
-            <span class="index">priority 0.73</span>
+            <span class="index">priority 0.74
+              (confidence 0.66
+              &times; severity 0.75 feeds in,
+              among other factors)</span>
           </div>
           <p><b>Premise:</b> A material citizen group uses patterns absent from evaluation.</p>
           <p><b>Expected effect:</b> Misrouting and delay increase for that group.</p>
@@ -169,7 +187,10 @@
           <div class="scenario-head">
             <span class="tag">WHEN</span>
             <strong>Routing correction threshold is crossed</strong>
-            <span class="index">priority 0.68</span>
+            <span class="index">priority 0.72
+              (confidence 0.36
+              &times; severity 0.75 feeds in,
+              among other factors)</span>
           </div>
           <p><b>Premise:</b> Measured routing corrections exceed the operational threshold.</p>
           <p><b>Expected effect:</b> Language coverage and human review require reassessment.</p>
@@ -202,11 +223,14 @@
     
         <article class="historical">
           <strong>Synthetic retrospective: delayed referral</strong>
+          
           <p>A simulated prior exercise found that repeated transfers delayed resolution.</p>
           <p><b>Mechanism:</b> Incorrect initial routing creates repeated transfers.</p>
           <p><b>Counterfactual hypothesis:</b> Earlier disaggregated routing checks could have reduced delay.</p>
           <p><b>Transferability:</b> 0.70 —
              review for applicability</p>
+          <p><b>Components:</b></p>
+          <ul><li>context: 0.80</li><li>mechanism: 0.90</li><li>organisation: 0.70</li><li>technology: 0.60</li><li>difference: 0.40</li></ul>
         </article>
         
   </section>
@@ -221,6 +245,33 @@
           <p>Reduced repeated practice may weaken later detection of model errors.</p>
           <p><b>Candidate index:</b> 0.68.
              Ready for human review.</p>
+          <p><b>Components:</b></p>
+          <ul><li>novelty: 0.70</li><li>mechanism_plausibility: 0.80</li><li>evidence_support: 0.50</li><li>potential_impact: 0.80</li><li>bridge_closure: 0.40</li></ul>
+        </article>
+        
+  </section>
+
+  <section>
+    <h2>8. Priority sensitivity</h2>
+    
+        <article class="sensitivity">
+          <strong>Citizen language differs from evaluation data</strong>
+          <p><b>Baseline priority:</b> 0.74
+             (rank 1)</p>
+          <p><b>Range under weight variation:</b>
+             priority 0.68–0.80,
+             rank 1–2</p>
+          <p><b>Rank changes under weight variation — read this priority as fragile, not settled.</b></p>
+        </article>
+        
+        <article class="sensitivity">
+          <strong>Routing correction threshold is crossed</strong>
+          <p><b>Baseline priority:</b> 0.72
+             (rank 2)</p>
+          <p><b>Range under weight variation:</b>
+             priority 0.62–0.82,
+             rank 1–2</p>
+          <p><b>Rank changes under weight variation — read this priority as fragile, not settled.</b></p>
         </article>
         
   </section>

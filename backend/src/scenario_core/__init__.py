@@ -25,6 +25,7 @@ from .models import (
     Variable,
 )
 from .operations import (
+    DEFAULT_SCORING_WEIGHTS,
     BisociationAssessment,
     CounterfactualResult,
     DecisionBrief,
@@ -35,10 +36,13 @@ from .operations import (
     PrioritizedScenario,
     RankedImpactPath,
     ScenarioComparison,
+    ScenarioPrioritySensitivity,
+    ScoringWeights,
     apply_counterfactual,
     assess_bisociation,
     assess_evidence,
     assess_historical_transfer,
+    assess_scenario_priority_sensitivity,
     build_decision_brief,
     challenge_assumption,
     compare_scenarios,
@@ -63,6 +67,7 @@ from .providers import (
 from .reporting import render_decision_report, write_decision_report
 
 __all__ = [
+    "DEFAULT_SCORING_WEIGHTS",
     "ApprovalStatus",
     "Assumption",
     "AssumptionStatus",
@@ -101,7 +106,9 @@ __all__ = [
     "ScenarioComparison",
     "ScenarioHarness",
     "ScenarioKind",
+    "ScenarioPrioritySensitivity",
     "ScenarioState",
+    "ScoringWeights",
     "TaskRoute",
     "TimeHorizon",
     "UncertaintyType",
@@ -110,6 +117,7 @@ __all__ = [
     "assess_bisociation",
     "assess_evidence",
     "assess_historical_transfer",
+    "assess_scenario_priority_sensitivity",
     "build_decision_brief",
     "challenge_assumption",
     "compare_scenarios",

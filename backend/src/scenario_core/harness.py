@@ -114,6 +114,8 @@ class ScenarioHarness:
                             "node_path": item.path.node_path,
                             "explanations": item.path.explanations,
                             "impact_index": item.impact_index,
+                            "confidence_index": item.confidence_index,
+                            "severity_index": item.severity_index,
                             "basis": item.basis,
                             "uncertainty": item.uncertainty,
                         }
@@ -137,6 +139,8 @@ class ScenarioHarness:
                             "premise": item.scenario.premise,
                             "trigger": item.scenario.trigger,
                             "priority": item.priority_index,
+                            "confidence_index": item.confidence_index,
+                            "severity_index": item.severity_index,
                             "risks": item.affected_risk_ids,
                             "action_coverage": item.action_coverage,
                         }

@@ -367,6 +367,14 @@ class Dependency:
     evidence_references: tuple[str, ...] = ()
     claim_basis: ClaimBasis = ClaimBasis.HYPOTHETICAL
     uncertainty: UncertaintyType = UncertaintyType.MODEL
+    # How severe the consequence would be if this specific dependency's effect
+    # materializes — independent of how confident we are that it will. 0 is
+    # negligible, 1 is severe. This is deliberately a separate axis from
+    # claim_basis/uncertainty (which describe confidence): a long chain of
+    # well-evidenced, low-uncertainty steps can still end in a severe outcome,
+    # and a single speculative step can point at something catastrophic.
+    # Scoring must not let one axis stand in for the other.
+    severity: float = 0.5
 
     def __post_init__(self) -> None:
         if not isinstance(self.rationale, str) or not self.rationale.strip():
@@ -375,6 +383,7 @@ class Dependency:
             raise TypeError("Dependency conditions must be immutable tuples.")
         if not isinstance(self.evidence_references, tuple):
             raise TypeError("Evidence references must be immutable tuples.")
+        _validate_unit_interval("Dependency severity", self.severity)
 
 
 @dataclass(frozen=True, slots=True)

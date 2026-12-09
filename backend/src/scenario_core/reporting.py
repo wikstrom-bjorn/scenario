@@ -5,7 +5,7 @@ from html import escape
 from pathlib import Path
 
 from .models import ProjectModelState
-from .operations import DecisionBrief
+from .operations import DecisionBrief, ScenarioPrioritySensitivity
 
 
 def _text(value: object) -> str:
@@ -21,6 +21,12 @@ def _list(items: Iterable[str], *, empty: str = "None recorded") -> str:
 
 def _score(value: float) -> str:
     return f"{value:.2f}"
+
+
+def _components(items: Iterable[tuple[str, float]]) -> str:
+    return "".join(
+        f"<li>{_text(name)}: {_score(value)}</li>" for name, value in items
+    )
 
 
 def _node_label(project: ProjectModelState, node_id: str) -> str:
@@ -83,8 +89,10 @@ def _path_svg(project: ProjectModelState, brief: DecisionBrief) -> str:
                 f'class="node-id">{_text(node_id)}</text>'
             )
         rows.append(
-            f'<text x="{width - 30}" y="{y + 67}" text-anchor="end" '
-            f'class="score">impact index {_score(ranked.impact_index)}</text>'
+            f'<text x="{width - 30}" y="{y + 57}" text-anchor="end" '
+            f'class="score">impact {_score(ranked.impact_index)} '
+            f'(confidence {_score(ranked.confidence_index)} '
+            f'&times; severity {_score(ranked.severity_index)})</text>'
         )
     rows.append("</svg>")
     return "".join(rows)
@@ -95,14 +103,33 @@ def render_decision_report(
     brief: DecisionBrief,
     *,
     title: str = "Scenario decision brief",
+    sensitivity: tuple[ScenarioPrioritySensitivity, ...] | None = None,
 ) -> str:
+    scenario_titles = {item.scenario.id: item.scenario.title for item in brief.prioritized_scenarios}
+    sensitivity_section = "".join(
+        f"""
+        <article class="sensitivity">
+          <strong>{_text(scenario_titles.get(item.scenario_id, item.scenario_id))}</strong>
+          <p><b>Baseline priority:</b> {_score(item.baseline_priority_index)}
+             (rank {item.baseline_rank})</p>
+          <p><b>Range under weight variation:</b>
+             priority {_score(item.priority_index_range[0])}–{_score(item.priority_index_range[1])},
+             rank {item.rank_range[0]}–{item.rank_range[1]}</p>
+          <p><b>{"Rank is stable across weight variation." if item.rank_is_stable else "Rank changes under weight variation — read this priority as fragile, not settled."}</b></p>
+        </article>
+        """
+        for item in (sensitivity or ())
+    )
     scenarios = "".join(
         f"""
         <article class="scenario">
           <div class="scenario-head">
             <span class="tag">{_text(item.scenario.kind.value.upper())}</span>
             <strong>{_text(item.scenario.title)}</strong>
-            <span class="index">priority {_score(item.priority_index)}</span>
+            <span class="index">priority {_score(item.priority_index)}
+              (confidence {_score(item.confidence_index)}
+              &times; severity {_score(item.severity_index)} feeds in,
+              among other factors)</span>
           </div>
           <p><b>Premise:</b> {_text(item.scenario.premise)}</p>
           <p><b>Expected effect:</b> {_text(item.scenario.expected_effect)}</p>
@@ -149,11 +176,14 @@ def render_decision_report(
         f"""
         <article class="historical">
           <strong>{_text(item.event.title)}</strong>
+          {"" if item.assessed else '<p class="muted"><b>Not yet assessed:</b> no similarity judgment was supplied for this event; the score below uses neutral placeholder values and should not be read as an actual analysis.</p>'}
           <p>{_text(item.event.fact_summary)}</p>
           <p><b>Mechanism:</b> {_text(item.event.mechanism)}</p>
           <p><b>Counterfactual hypothesis:</b> {_text(item.event.counterfactual_hypothesis or "Not stated")}</p>
           <p><b>Transferability:</b> {_score(item.score)} —
              {"review for applicability" if item.transferable else "do not transfer without further evidence"}</p>
+          <p><b>Components:</b></p>
+          <ul>{_components(item.component_scores)}</ul>
         </article>
         """
         for item in brief.historical_assessments
@@ -168,6 +198,8 @@ def render_decision_report(
           <p>{_text(item.bisociation.mechanism)}</p>
           <p><b>Candidate index:</b> {_score(item.score)}.
              {"Ready for human review." if item.ready_for_review else "Insufficient support."}</p>
+          <p><b>Components:</b></p>
+          <ul>{_components(item.component_scores)}</ul>
         </article>
         """
         for item in brief.bisociation_assessments
@@ -176,7 +208,9 @@ def render_decision_report(
     paths = "".join(
         f"""
         <article class="path">
-          <span class="index">impact {_score(item.impact_index)}</span>
+          <span class="index">impact {_score(item.impact_index)}
+            (confidence {_score(item.confidence_index)}
+            &times; severity {_score(item.severity_index)})</span>
           <p><b>{" → ".join(_text(node) for node in item.path.node_path)}</b></p>
           {_list(item.path.explanations, empty="No rationale recorded")}
         </article>
@@ -215,7 +249,7 @@ def render_decision_report(
     .node-label {{ fill: var(--ink); font-size: 10px; font-weight: 700; }}
     .node-id {{ fill: var(--muted); font-size: 9px; }}
     .score, .index {{ color: var(--warn); fill: var(--warn); font-weight: 700; }}
-    .scenario, .action, .historical, .bisociation, .path {{
+    .scenario, .action, .historical, .bisociation, .path, .sensitivity {{
       background: var(--panel); border: 1px solid var(--line);
       padding: 18px; margin: 14px 0; break-inside: avoid;
     }}
@@ -243,6 +277,13 @@ def render_decision_report(
   <div class="notice">
     Impact and candidate scores are transparent ranking aids, not probabilities.
     Causal claims, historical transfer, and bisociations require human review.
+    Every impact figure is shown as <b>confidence &times; severity</b>: confidence
+    reflects how much to trust the claimed chain of dependencies (it decreases
+    with chain length and weaker evidence), while severity reflects how bad the
+    outcome would be if the chain holds (it does not decrease with chain
+    length). Read both components, not just the combined number — a low
+    combined score can mean "unlikely chain" or "uncertain but severe," and
+    those call for different responses.
   </div>
 
   <section>
@@ -283,6 +324,11 @@ def render_decision_report(
     <h2>7. Bisociation candidates</h2>
     {bisociations}
   </section>
+
+  <section>
+    <h2>8. Priority sensitivity</h2>
+    {sensitivity_section or '<p class="muted">No sensitivity assessment supplied. Pass `sensitivity=assess_scenario_priority_sensitivity(...)` to show whether scenario priorities hold under weight variation.</p>'}
+  </section>
 </main>
 </body>
 </html>
@@ -295,11 +341,12 @@ def write_decision_report(
     brief: DecisionBrief,
     *,
     title: str = "Scenario decision brief",
+    sensitivity: tuple[ScenarioPrioritySensitivity, ...] | None = None,
 ) -> Path:
     path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        render_decision_report(project, brief, title=title),
+        render_decision_report(project, brief, title=title, sensitivity=sensitivity),
         encoding="utf-8",
     )
     return path

@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from collections import deque
-from dataclasses import dataclass, replace
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
+from types import MappingProxyType
 
 from .models import (
     AssumptionStatus,
@@ -17,6 +19,133 @@ from .models import (
     Scalar,
     ScenarioState,
 )
+
+
+def _frozen_weights(values: Mapping[str, float]) -> Mapping[str, float]:
+    return MappingProxyType(dict(values))
+
+
+def _assert_weights_sum_to_one(name: str, weights: Mapping[str, float]) -> None:
+    total = sum(weights.values())
+    if abs(total - 1.0) > 1e-9:
+        raise ValueError(
+            f"{name} must sum to 1.0, got {total!r} from {dict(weights)!r}."
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class ScoringWeights:
+    """Centralizes every scoring constant used across confidence, severity,
+    historical-transfer, bisociation and scenario-priority calculations.
+
+    These weights are author judgment, not calibrated against measured
+    outcomes. Keeping them in one overridable object (rather than scattered
+    magic numbers) means a pilot can recalibrate scoring for its own domain
+    without editing scenario_core source, and any ranking can be re-run under
+    a different weight profile to check how much the result depends on the
+    specific choice (see `assess_scenario_priority_sensitivity`).
+
+    Each named weight group must sum to 1.0, enforced in `__post_init__`.
+    """
+
+    # Confidence weights for rank_impact_paths. These describe how much to
+    # trust a claimed dependency link — they say nothing about how severe
+    # the consequence would be if the link holds. Kept separate from
+    # severity by design.
+    claim_basis_weights: Mapping[str, float] = field(
+        default_factory=lambda: _frozen_weights(
+            {
+                "evidence_supported": 0.95,
+                "model_derived": 0.75,
+                "expert_assessed": 0.65,
+                "hypothetical": 0.35,
+            }
+        )
+    )
+    uncertainty_weights: Mapping[str, float] = field(
+        default_factory=lambda: _frozen_weights(
+            {
+                "epistemic": 0.8,
+                "aleatory": 0.85,
+                "model": 0.7,
+                "scenario": 0.75,
+            }
+        )
+    )
+    evidence_factor_with_reference: float = 1.0
+    evidence_factor_unsubstantiated_claim: float = 0.8
+    evidence_factor_unreferenced_evidence_basis: float = 0.4
+
+    # Historical-transfer weights (assess_historical_transfer). Must sum to
+    # 1.0 before the difference penalty is subtracted.
+    historical_weights: Mapping[str, float] = field(
+        default_factory=lambda: _frozen_weights(
+            {
+                "context": 0.2,
+                "mechanism": 0.4,
+                "organisation": 0.2,
+                "technology": 0.2,
+            }
+        )
+    )
+    historical_difference_penalty: float = 0.2
+    historical_transfer_threshold: float = 0.6
+    historical_mechanism_threshold: float = 0.6
+
+    # Bisociation weights (assess_bisociation). Must sum to 1.0.
+    bisociation_weights: Mapping[str, float] = field(
+        default_factory=lambda: _frozen_weights(
+            {
+                "novelty": 0.2,
+                "mechanism_plausibility": 0.25,
+                "evidence_support": 0.2,
+                "potential_impact": 0.25,
+                "bridge_closure": 0.1,
+            }
+        )
+    )
+    bisociation_ready_threshold: float = 0.6
+    bisociation_plausibility_threshold: float = 0.6
+    bisociation_evidence_threshold: float = 0.4
+
+    # Scenario-priority weights (prioritize_future_scenarios). Must sum to
+    # 1.0. Confidence and severity are separate components so a long,
+    # low-confidence chain cannot silently stand in for "low severity" or
+    # vice versa.
+    priority_weights: Mapping[str, float] = field(
+        default_factory=lambda: _frozen_weights(
+            {
+                "confidence": 0.3,
+                "severity": 0.1,
+                "risk": 0.2,
+                "horizon": 0.2,
+                "action": 0.1,
+                "observability": 0.1,
+            }
+        )
+    )
+    risk_factor_saturation_count: int = 3
+    horizon_weights: Mapping[str, float] = field(
+        default_factory=lambda: _frozen_weights(
+            {
+                "immediate": 1.0,
+                "six_months": 0.9,
+                "one_year": 0.75,
+                "three_years": 0.5,
+                "ten_years": 0.25,
+            }
+        )
+    )
+    observability_weight_when: float = 1.0
+    observability_weight_if: float = 0.5
+
+    def __post_init__(self) -> None:
+        _assert_weights_sum_to_one("historical_weights", self.historical_weights)
+        _assert_weights_sum_to_one("bisociation_weights", self.bisociation_weights)
+        _assert_weights_sum_to_one("priority_weights", self.priority_weights)
+
+
+DEFAULT_SCORING_WEIGHTS = ScoringWeights()
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,6 +186,17 @@ class EvidenceAssessment:
 @dataclass(frozen=True, slots=True)
 class RankedImpactPath:
     path: ImpactPath
+    # confidence_index: how much to trust that this chain of claimed
+    # dependencies actually holds. Decays with chain length by design — more
+    # links means more places the claim could be wrong.
+    confidence_index: float
+    # severity_index: how bad the outcome would be if the chain does hold,
+    # independent of how confident we are. Does not decay with chain length —
+    # a severe outcome at the end of a long chain is still severe.
+    severity_index: float
+    # impact_index: confidence_index * severity_index. A single risk-style
+    # number for sorting, but never the only number shown to a reviewer —
+    # the two components above must stay visible alongside it.
     impact_index: float
     basis: tuple[str, ...]
     uncertainty: tuple[str, ...]
@@ -68,6 +208,11 @@ class HistoricalTransferAssessment:
     score: float
     transferable: bool
     component_scores: tuple[tuple[str, float], ...]
+    # False when no explicit similarity assessment was supplied and the
+    # score was computed from neutral placeholder values (see
+    # build_decision_brief). A report must not present a defaulted score the
+    # same way as a human- or model-reviewed one.
+    assessed: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,15 +220,33 @@ class BisociationAssessment:
     bisociation: Bisociation
     score: float
     ready_for_review: bool
+    component_scores: tuple[tuple[str, float], ...]
 
 
 @dataclass(frozen=True, slots=True)
 class PrioritizedScenario:
     scenario: FutureScenario
     priority_index: float
+    confidence_index: float
+    severity_index: float
     affected_entity_ids: tuple[str, ...]
     affected_risk_ids: tuple[str, ...]
     action_coverage: bool
+
+
+@dataclass(frozen=True, slots=True)
+class ScenarioPrioritySensitivity:
+    """Shows whether a scenario's rank is an artifact of the specific
+    priority-weight choice in `ScoringWeights`, or holds under reasonable
+    variation. Produced by `assess_scenario_priority_sensitivity`.
+    """
+
+    scenario_id: str
+    baseline_priority_index: float
+    baseline_rank: int
+    priority_index_range: tuple[float, float]
+    rank_range: tuple[int, int]
+    rank_is_stable: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -250,39 +413,42 @@ def assess_evidence(
     )
 
 
-def rank_impact_paths(report: ImpactReport) -> tuple[RankedImpactPath, ...]:
-    basis_weights = {
-        "evidence_supported": 0.95,
-        "model_derived": 0.75,
-        "expert_assessed": 0.65,
-        "hypothetical": 0.35,
-    }
-    uncertainty_weights = {
-        "epistemic": 0.8,
-        "aleatory": 0.85,
-        "model": 0.7,
-        "scenario": 0.75,
-    }
+def rank_impact_paths(
+    report: ImpactReport, *, weights: ScoringWeights = DEFAULT_SCORING_WEIGHTS
+) -> tuple[RankedImpactPath, ...]:
     ranked = []
     for path in report.paths:
-        score = 1.0
+        confidence = 1.0
         for dependency in path.dependencies:
-            evidence_factor = (
-                1.0
-                if dependency.evidence_references
-                else 0.8
-                if dependency.claim_basis.value != "evidence_supported"
-                else 0.4
-            )
-            score *= (
-                basis_weights[dependency.claim_basis.value]
-                * uncertainty_weights[dependency.uncertainty.value]
+            if dependency.evidence_references:
+                evidence_factor = weights.evidence_factor_with_reference
+            elif dependency.claim_basis.value != "evidence_supported":
+                evidence_factor = weights.evidence_factor_unsubstantiated_claim
+            else:
+                # Claims "evidence_supported" but cites no evidence — treat
+                # that inconsistency as a stronger penalty than an honestly
+                # unsubstantiated claim of a lower basis.
+                evidence_factor = weights.evidence_factor_unreferenced_evidence_basis
+            confidence *= (
+                weights.claim_basis_weights[dependency.claim_basis.value]
+                * weights.uncertainty_weights[dependency.uncertainty.value]
                 * evidence_factor
             )
+        # Severity does not decay with chain length: we take the worst
+        # (maximum) severity among the dependencies on the path, so a severe
+        # outcome several links away is not hidden just because confidence
+        # in the chain is lower.
+        severity = (
+            max(dependency.severity for dependency in path.dependencies)
+            if path.dependencies
+            else 0.5
+        )
         ranked.append(
             RankedImpactPath(
                 path=path,
-                impact_index=score,
+                confidence_index=confidence,
+                severity_index=severity,
+                impact_index=confidence * severity,
                 basis=tuple(
                     dependency.claim_basis.value for dependency in path.dependencies
                 ),
@@ -302,6 +468,8 @@ def assess_historical_transfer(
     organisational_similarity: float,
     technological_similarity: float,
     documented_difference: float,
+    weights: ScoringWeights = DEFAULT_SCORING_WEIGHTS,
+    assessed: bool = True,
 ) -> HistoricalTransferAssessment:
     components = (
         ("context", context_similarity),
@@ -313,54 +481,69 @@ def assess_historical_transfer(
     for name, value in components:
         if not 0 <= value <= 1:
             raise ValueError(f"Historical {name} score must be between 0 and 1.")
+    hw = weights.historical_weights
     score = (
-        0.2 * context_similarity
-        + 0.4 * mechanism_similarity
-        + 0.2 * organisational_similarity
-        + 0.2 * technological_similarity
-        - 0.2 * documented_difference
+        hw["context"] * context_similarity
+        + hw["mechanism"] * mechanism_similarity
+        + hw["organisation"] * organisational_similarity
+        + hw["technology"] * technological_similarity
+        - weights.historical_difference_penalty * documented_difference
     )
     normalized = max(0.0, min(1.0, score))
     return HistoricalTransferAssessment(
         event=event,
         score=normalized,
-        transferable=normalized >= 0.6 and mechanism_similarity >= 0.6,
+        transferable=(
+            normalized >= weights.historical_transfer_threshold
+            and mechanism_similarity >= weights.historical_mechanism_threshold
+        ),
         component_scores=components,
+        assessed=assessed,
     )
 
 
-def assess_bisociation(bisociation: Bisociation) -> BisociationAssessment:
-    score = (
-        0.2 * bisociation.novelty
-        + 0.25 * bisociation.mechanism_plausibility
-        + 0.2 * bisociation.evidence_support
-        + 0.25 * bisociation.potential_impact
-        + 0.1 * (1 - bisociation.distance_without_bridge)
+def assess_bisociation(
+    bisociation: Bisociation, *, weights: ScoringWeights = DEFAULT_SCORING_WEIGHTS
+) -> BisociationAssessment:
+    bw = weights.bisociation_weights
+    components = (
+        ("novelty", bisociation.novelty),
+        ("mechanism_plausibility", bisociation.mechanism_plausibility),
+        ("evidence_support", bisociation.evidence_support),
+        ("potential_impact", bisociation.potential_impact),
+        ("bridge_closure", 1 - bisociation.distance_without_bridge),
     )
+    score = sum(bw[name] * value for name, value in components)
     return BisociationAssessment(
         bisociation=bisociation,
         score=score,
         ready_for_review=bisociation.approval_status.value == "proposed"
-        and score >= 0.6
-        and bisociation.mechanism_plausibility >= 0.6
-        and bisociation.evidence_support >= 0.4,
+        and score >= weights.bisociation_ready_threshold
+        and bisociation.mechanism_plausibility
+        >= weights.bisociation_plausibility_threshold
+        and bisociation.evidence_support >= weights.bisociation_evidence_threshold,
+        component_scores=components,
     )
 
 
 def prioritize_future_scenarios(
     project_state: ProjectModelState,
+    *,
+    weights: ScoringWeights = DEFAULT_SCORING_WEIGHTS,
 ) -> tuple[PrioritizedScenario, ...]:
     known_action_ids = {action.id for action in project_state.response_actions}
     risk_results: list[PrioritizedScenario] = []
     for scenario in project_state.future_scenarios:
         affected: dict[str, None] = {}
-        ranked_indices = []
+        confidence_indices = []
+        severity_indices = []
         for entity_id in scenario.related_entity_ids:
             affected[entity_id] = None
             report = trace_impacts(project_state, entity_id)
-            for ranked in rank_impact_paths(report):
+            for ranked in rank_impact_paths(report, weights=weights):
                 affected[ranked.path.target_id] = None
-                ranked_indices.append(ranked.impact_index)
+                confidence_indices.append(ranked.confidence_index)
+                severity_indices.append(ranked.severity_index)
         affected_ids = tuple(affected)
         affected_set = set(affected_ids)
         affected_risks = tuple(
@@ -372,31 +555,33 @@ def prioritize_future_scenarios(
             bool(scenario.action_ids)
             and set(scenario.action_ids) <= known_action_ids
         )
-        if ranked_indices:
-            impact = max(ranked_indices)
-        else:
-            impact = 0.0
-        risk_factor = min(1.0, len(affected_risks) / 3)
+        confidence = max(confidence_indices) if confidence_indices else 0.0
+        severity = max(severity_indices) if severity_indices else 0.0
+        risk_factor = min(
+            1.0, len(affected_risks) / weights.risk_factor_saturation_count
+        )
         action_factor = 1.0 if has_action else 0.0
-        horizon_weight = {
-            "immediate": 1.0,
-            "six_months": 0.9,
-            "one_year": 0.75,
-            "three_years": 0.5,
-            "ten_years": 0.25,
-        }[scenario.horizon.value]
-        observability_factor = 1.0 if scenario.kind.value == "when" else 0.5
+        horizon_weight = weights.horizon_weights[scenario.horizon.value]
+        observability_factor = (
+            weights.observability_weight_when
+            if scenario.kind.value == "when"
+            else weights.observability_weight_if
+        )
+        pw = weights.priority_weights
         priority = (
-            0.4 * impact
-            + 0.2 * risk_factor
-            + 0.2 * horizon_weight
-            + 0.1 * action_factor
-            + 0.1 * observability_factor
+            pw["confidence"] * confidence
+            + pw["severity"] * severity
+            + pw["risk"] * risk_factor
+            + pw["horizon"] * horizon_weight
+            + pw["action"] * action_factor
+            + pw["observability"] * observability_factor
         )
         risk_results.append(
             PrioritizedScenario(
                 scenario=scenario,
                 priority_index=priority,
+                confidence_index=confidence,
+                severity_index=severity,
                 affected_entity_ids=affected_ids,
                 affected_risk_ids=affected_risks,
                 action_coverage=has_action,
@@ -407,11 +592,106 @@ def prioritize_future_scenarios(
     )
 
 
+def _perturbed_priority_weight_profiles(
+    base_weights: Mapping[str, float], perturbation: float
+) -> tuple[Mapping[str, float], ...]:
+    """Builds one alternative weight profile per priority-weight component,
+    in both directions: that component's weight is shifted by
+    `perturbation` (clamped to stay in [0, 1]), and the remaining
+    components are rescaled proportionally so the group still sums to 1.0.
+
+    Deterministic and reproducible by construction — no randomness, so the
+    same project model always yields the same sensitivity assessment.
+    """
+    keys = tuple(base_weights)
+    profiles = []
+    for key in keys:
+        for direction in (1, -1):
+            adjusted = dict(base_weights)
+            new_value = max(0.0, min(1.0, adjusted[key] + direction * perturbation))
+            remaining_keys = [k for k in keys if k != key]
+            remaining_total = sum(adjusted[k] for k in remaining_keys)
+            scale_target = 1.0 - new_value
+            if remaining_total > 0:
+                scale = scale_target / remaining_total
+                for k in remaining_keys:
+                    adjusted[k] = adjusted[k] * scale
+            adjusted[key] = new_value
+            profiles.append(_frozen_weights(adjusted))
+    return tuple(profiles)
+
+
+def assess_scenario_priority_sensitivity(
+    project_state: ProjectModelState,
+    *,
+    weights: ScoringWeights = DEFAULT_SCORING_WEIGHTS,
+    perturbation: float = 0.2,
+) -> tuple[ScenarioPrioritySensitivity, ...]:
+    """Re-ranks future scenarios under a deterministic set of alternative
+    priority-weight profiles (each weight component shifted up or down by
+    `perturbation` and the rest rescaled to compensate) and reports how much
+    each scenario's priority and rank move.
+
+    This exists because `ScoringWeights` values are author judgment, not
+    calibrated against measured outcomes — a ranking that only holds for one
+    specific weight choice is weaker evidence than one that holds across
+    reasonable variation. `rank_is_stable=False` is a signal to read that
+    scenario's priority as fragile, not as a settled conclusion.
+    """
+    baseline = prioritize_future_scenarios(project_state, weights=weights)
+    baseline_rank = {
+        item.scenario.id: rank for rank, item in enumerate(baseline, start=1)
+    }
+    priority_tracks: dict[str, list[float]] = {
+        item.scenario.id: [item.priority_index] for item in baseline
+    }
+    rank_tracks: dict[str, list[int]] = {
+        item.scenario.id: [baseline_rank[item.scenario.id]] for item in baseline
+    }
+
+    profiles = _perturbed_priority_weight_profiles(
+        weights.priority_weights, perturbation
+    )
+    for profile in profiles:
+        variant_weights = replace(weights, priority_weights=profile)
+        variant = prioritize_future_scenarios(project_state, weights=variant_weights)
+        variant_rank = {
+            item.scenario.id: rank for rank, item in enumerate(variant, start=1)
+        }
+        for item in variant:
+            priority_tracks[item.scenario.id].append(item.priority_index)
+            rank_tracks[item.scenario.id].append(variant_rank[item.scenario.id])
+
+    assessments = [
+        ScenarioPrioritySensitivity(
+            scenario_id=scenario_id,
+            baseline_priority_index=priority_tracks[scenario_id][0],
+            baseline_rank=rank_tracks[scenario_id][0],
+            priority_index_range=(
+                min(priority_tracks[scenario_id]),
+                max(priority_tracks[scenario_id]),
+            ),
+            rank_range=(
+                min(rank_tracks[scenario_id]),
+                max(rank_tracks[scenario_id]),
+            ),
+            rank_is_stable=(
+                min(rank_tracks[scenario_id]) == max(rank_tracks[scenario_id])
+            ),
+        )
+        for scenario_id in priority_tracks
+    ]
+    return tuple(
+        sorted(assessments, key=lambda item: item.baseline_priority_index, reverse=True)
+    )
+
+
 def build_decision_brief(
     project_state: ProjectModelState,
     source_id: str,
     *,
     historical_scores: dict[str, dict[str, float]] | None = None,
+    weights: ScoringWeights = DEFAULT_SCORING_WEIGHTS,
 ) -> DecisionBrief:
     report = trace_impacts(project_state, source_id)
     entity_ids = dict.fromkeys(report.affected_node_ids)
@@ -420,6 +700,7 @@ def build_decision_brief(
     historical_scores = historical_scores or {}
     historical = []
     for event in project_state.historical_events:
+        assessed = event.id in historical_scores
         scores = historical_scores.get(
             event.id,
             {
@@ -430,16 +711,21 @@ def build_decision_brief(
                 "documented_difference": 0.5,
             },
         )
-        historical.append(assess_historical_transfer(event, **scores))
+        historical.append(
+            assess_historical_transfer(
+                event, **scores, weights=weights, assessed=assessed
+            )
+        )
     return DecisionBrief(
         project_state_id=project_state.state_id,
         source_id=source_id,
-        ranked_paths=rank_impact_paths(report),
+        ranked_paths=rank_impact_paths(report, weights=weights),
         evidence_assessments=evidence,
-        prioritized_scenarios=prioritize_future_scenarios(project_state),
+        prioritized_scenarios=prioritize_future_scenarios(project_state, weights=weights),
         historical_assessments=tuple(historical),
         bisociation_assessments=tuple(
-            assess_bisociation(item) for item in project_state.bisociations
+            assess_bisociation(item, weights=weights)
+            for item in project_state.bisociations
         ),
     )
 

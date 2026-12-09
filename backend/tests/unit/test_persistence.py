@@ -1,5 +1,6 @@
 """Tests for persistence layer"""
 
+import json
 import sqlite3
 import unittest
 from datetime import UTC, datetime
@@ -10,6 +11,7 @@ from scenario_core import (
     Assumption,
     AssumptionStatus,
     Bisociation,
+    Dependency,
     EvidenceKind,
     EvidenceSource,
     ExternalUpdate,
@@ -65,6 +67,57 @@ class PersistenceTest(unittest.TestCase):
         self.assertEqual(loaded.state_id, self.sample_project_state.state_id)
         self.assertEqual(loaded.version, self.sample_project_state.version)
         self.assertEqual(len(loaded.assumptions), 1)
+
+    def test_dependency_severity_round_trips(self) -> None:
+        """Dependency.severity (added alongside claim_basis/uncertainty) must
+        survive a save/load cycle like the other scoring-relevant fields."""
+        project = ProjectModelState(
+            project_id="severity-project",
+            state_id="severity-v1",
+            version=1,
+            assumptions=(Assumption("a", "An assumption."),),
+            variables=(Variable("b", "A variable", True),),
+            dependencies=(
+                Dependency(
+                    id="d",
+                    source_id="a",
+                    target_id="b",
+                    rationale="A rationale.",
+                    severity=0.83,
+                ),
+            ),
+        )
+        self.repo.save_project_model(project)
+        loaded = self.repo.load_project_model("severity-project")
+        self.assertEqual(loaded.dependencies[0].severity, 0.83)
+
+    def test_legacy_dependency_json_without_severity_defaults_safely(self) -> None:
+        """Project models saved before `severity` existed have no such key in
+        their stored dependency JSON. Loading them must not fail, and must
+        default to the neutral midpoint rather than silently invent a
+        confident-looking severity value."""
+        legacy_json = json.dumps(
+            {
+                "project_id": "legacy-project",
+                "state_id": "legacy-v1",
+                "version": 1,
+                "assumptions": [{"id": "a", "statement": "An assumption."}],
+                "variables": [{"id": "b", "name": "B", "value": True}],
+                "dependencies": [
+                    {
+                        "id": "d",
+                        "source_id": "a",
+                        "target_id": "b",
+                        "rationale": "A rationale.",
+                        "direction": "unknown",
+                        "claim_basis": "hypothetical",
+                        "uncertainty": "model",
+                    }
+                ],
+            }
+        )
+        restored = ScenarioRepository._deserialize_project(legacy_json)
+        self.assertEqual(restored.dependencies[0].severity, 0.5)
 
     def test_save_and_load_by_state_id(self) -> None:
         """Test loading a specific version by state_id"""
