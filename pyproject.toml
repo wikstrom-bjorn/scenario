@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scenario"
-version = "0.1.0"
+version = "0.2.0a1"
 description = "Deterministic core prototype for scenario and counterfactual analysis"
 requires-python = ">=3.11"
 dependencies = [

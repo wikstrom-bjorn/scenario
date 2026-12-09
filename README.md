@@ -3,147 +3,155 @@
 </p>
 
 <p align="center">
-  <strong>Prepare for what could happen. Trace what changes. Reassess as you learn.</strong>
+  <strong>Make future consequences visible before they become surprises.</strong>
 </p>
 
 <p align="center">
-  An experimental scenario engine for helping teams explore how changed assumptions
-  and new information affect project risks, people and possible outcomes.
+  Scenario is a structured, traceable analysis harness for exploring what a project
+  could change for people, organisations and society.
+</p>
+
+<p align="center">
+  <a href="examples/citizen-triage-report.html">Open the example report</a> ·
+  <a href="https://github.com/wikstrom-bjorn/scenario/discussions/1">Join the research discussion</a> ·
+  <a href="#run-locally">Run locally</a>
 </p>
 
 ---
 
-## What if success creates consequences no one planned for?
+## What Scenario does
 
-Most project reviews ask whether a plan is likely to succeed. Scenario explores what
-else could happen: which dependencies might be affected, what consequences could
-emerge, and which parts of an analysis still hold.
+Many project reviews ask whether a plan can succeed against its intended goals.
+Scenario asks what else may happen:
 
-The central idea is a **structured analytical model**, not a chat transcript. Each
-scenario branch can preserve its starting point, record a counterfactual change, trace
-the dependency path and be compared with the baseline.
+- Which assumptions is the analysis built on?
+- Which people, services and organisations depend on them?
+- What changes **if** an assumption stops holding?
+- What should happen **when** a defined signal appears?
+- Which action is proportionate, accountable and reviewable?
+
+Scenario keeps the analytical state structured rather than hiding it inside a chat
+transcript. Models may propose interpretations, but Scenario validates state changes
+and preserves a human approval boundary.
+
+## A report a team can act on
+
+The [citizen-grievance triage example](examples/citizen-triage-report.html) produces:
+
+- a ranked impact map,
+- evidence with supporting and conflicting findings,
+- IF and WHEN scenarios,
+- observable triggers and response actions,
+- historical analogy with explicit uncertainty,
+- cross-domain bisociation candidates,
+- a proposed way forward.
+
+Numerical values rank impact and review priority. They are not probabilities or proof
+of causality.
 
 ```mermaid
 flowchart LR
-    P[Project model] --> B[Baseline scenario]
-    B --> C[Counterfactual change]
-    C --> T[Trace affected dependencies]
-    T --> A[Alternative branch]
-    B --> X[Compare]
-    A --> X
-    X --> R[Replay the change history]
+    P[Project evidence] --> M[Structured model]
+    M --> B[Baseline]
+    B --> I[IF scenarios]
+    M --> W[WHEN triggers]
+    I --> R[Decision brief]
+    W --> R
+    R --> A[Human review and action]
+    A --> M
 ```
 
-## Core prototype
+## What's verified
 
-The first Python prototype demonstrates:
+The current Python prototype includes:
 
-- Immutable project-model and scenario state objects.
-- Branch-local changes to assumptions and variables.
-- Dependency impact tracing with rationale and uncertainty metadata.
-- Baseline-versus-branch comparison.
-- Replay of recorded operations to reproduce a state.
-- Recording a sourced external update and flagging connected risk assessments for review.
-- Versioned risk reviews that preserve mitigation and residual-risk decisions.
-- SQLite persistence with exact round-trip preservation of state, enums, timestamps,
-  operation history and external updates.
-- Evidence assessments with explicit source type, relevance, reliability,
-  methodological quality and conflicting findings.
-- IF/WHEN scenarios with observable triggers, horizons and response actions.
-- Historical-event transfer assessments and human-reviewed bisociation candidates.
-- Self-contained HTML decision briefs with impact paths, scenario priorities,
-  evidence status, historical perspective and a proposed way forward.
+- immutable project, scenario and operation state;
+- dependency tracing, comparison and deterministic replay;
+- sourced evidence assessment and conflict visibility;
+- SQLite persistence and legacy-schema migration;
+- external updates and risk reassessment;
+- historical-event transfer scoring;
+- IF/WHEN scenarios, time horizons and response actions;
+- human-reviewed bisociation candidates;
+- self-contained HTML decision reports;
+- local Ollama and OpenAI-compatible API adapters;
+- a CLI and deterministic mock provider for testing.
 
-The analytical core is deliberately deterministic and reviewable. Numerical outputs
-rank questions and paths; they are not probabilities. Impact tracing identifies
-connected elements and does not prove that the claimed relationships are causal. The
-current prototype has no web/API interface and does not call an AI model.
+What it does **not** yet claim:
 
-## Try it locally
+- market or product-market-fit validation;
+- production readiness;
+- proof of real-world causal relationships;
+- autonomous or validated AI-generated decisions;
+- replacement of domain experts, governance or legal review.
 
-Requires Python 3.11 or newer. Install the package before running the test suite:
+## Run locally
+
+Requires Python 3.11 or newer.
 
 ```sh
 python3 -m pip install -e .
 python3 -m unittest discover -s backend/tests -v
+python3 examples/citizen_triage_demo.py
 ```
 
-Run the local report-chat harness against a JSON context:
+Open `examples/citizen-triage-report.html` in a browser.
+
+Ask a local Ollama model about a serialized report context:
 
 ```sh
 scenario ask report-context.json "What should the team decide next?" \
   --provider ollama --model qwen3
 ```
 
-The default Ollama endpoint is `http://127.0.0.1:11434/v1`. A remote
-OpenAI-compatible endpoint can be selected with `--provider api --base-url URL`;
-its credential must be provided through `SCENARIO_API_KEY` or `--api-key-env`.
-Models can only propose structured operations. Scenario remains responsible for
-validation, persistence and human approval.
+The default Ollama endpoint is `http://127.0.0.1:11434/v1`. An OpenAI-compatible
+endpoint can be selected with `--provider api --base-url URL`. Credentials come from
+`SCENARIO_API_KEY` unless another environment variable is selected.
 
-## Project map
+## Architecture
 
 ```text
-backend/src/scenario_core/  Domain models, analysis, persistence and HTML reports
-backend/tests/              Unit, regression and end-to-end acceptance tests
-docs/market-validation.md   Interview guide and market-research framework
+Interfaces
+  CLI · HTML report · future web/API
+
+Scenario harness
+  model routing · structured operations · validation · human approval
+
+Analytical core
+  entities · dependencies · evidence · scenarios · history · actions
+
+Providers
+  deterministic mock · local Ollama · OpenAI-compatible APIs
 ```
 
-## Where the project is
+The provider layer returns proposals. Scenario remains responsible for validation,
+versions, persistence and approval.
 
-**Stage:** concept and Core prototype. The initial customer segment and market need are
-still hypotheses. The current example explores the consequences of changing a
-human-oversight assumption in an AI-supported decision system.
+## Project status
 
-The next product gate is customer discovery: understand how a specific group handles
-scenario analysis today, what alternatives they use and whether a traceable,
-branch-based workflow solves a consequential problem.
+Scenario is an active research prototype. The strongest current target is
+public-sector teams assessing AI-supported decisions, but the user segment and
+market need remain hypotheses.
 
-Scenario grows out of a broader research question: **what can go wrong when AI works
-exactly as intended?** Explore related work on
-[mechanism-based foresight](https://github.com/wikstrom-bjorn/mechanism-based-foresight)
-and [sociotechnical futures](https://github.com/wikstrom-bjorn/sociotechnical-futures).
+See the [current roadmap](docs/roadmap.md) and
+[market validation guide](docs/market-validation.md). Archived sprint and funding
+notes are in [docs/archive/](docs/archive/).
 
-## Read more
+## Contribute
 
-- [Project vision and principles](docs/project-description.md)
-- [Technical architecture and staged MVP plan](docs/technical-architecture.md)
-- [Market validation and interview guide](docs/market-validation.md)
-- [Swedish interview questionnaire](docs/interview-questionnaire-sv.md)
-- [English interview questionnaire](docs/interview-questionnaire-en.md)
+The highest-value contributions are:
 
-## Get involved
+- an anonymised workflow or project for evaluation;
+- a comparison with an existing risk, foresight or governance tool;
+- domain expertise about consequences and affected groups;
+- a historical event with verifiable evidence;
+- a reproducible code issue or focused test.
 
-Scenario is early-stage and its target market is not yet validated. The most useful
-contribution right now is evidence from real work:
-
-- Share a recent scenario-analysis workflow or a problem with the tools you use today.
-- Suggest a research, pilot or domain-expert collaboration.
-- Report a reproducible issue or contribute a focused improvement.
-- If you are interested in funding or sponsorship, start a discussion; no funding
-  programme or payment channel is configured yet.
-
-Use the [public research discussion](https://github.com/wikstrom-bjorn/scenario/discussions/1)
-for general, non-sensitive input. Use [GitHub Discussions](https://github.com/wikstrom-bjorn/scenario/discussions)
-for other use cases, research, pilot and funding conversations. Replies are public and
-require a GitHub account. Do not share confidential or identifying information there. See
-[CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Please do not post
-confidential project, security or personal information.
-
-To take part in a private 30–45 minute research conversation, email
-[Björn](mailto:bjorn@bjornwikstrom.com) with the subject “Scenario research conversation”.
-Use email only to arrange the conversation; do not send confidential material.
-
-For other direct inquiries, contact [Björn Wikström](mailto:bjorn@bjornwikstrom.com).
+Read [CONTRIBUTING.md](CONTRIBUTING.md). Use GitHub Discussions for general research.
+Do not publish confidential data, personal information or security-sensitive material.
 
 ## License
 
-Unless stated otherwise, the project source code and documentation are licensed under
-the [Apache License 2.0](LICENSE). The license does not grant rights to the Scenario
-name or branding.
-
----
-
-Scenario is an early-stage project. The prototype is a starting point for testing the
-analytical workflow, not a validated prediction system or production-ready decision
-tool.
+Source code and documentation are licensed under
+[Apache-2.0](LICENSE). The license does not grant rights to the Scenario name or
+branding.

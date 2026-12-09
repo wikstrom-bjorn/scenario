@@ -1,42 +1,56 @@
 # Contributing to Scenario
 
-Thanks for your interest. Scenario is an early prototype; the highest-value
-contributions help validate the problem and analytical model before adding platform
-features.
+Scenario is a research prototype. The most useful contributions make the analytical
+method more accurate, inspectable or usable in a real, non-confidential workflow.
 
-## Ways to contribute
+## Where to contribute
 
-- Describe a real, non-confidential workflow for scenario or consequence analysis.
-- Challenge an assumption in the project model or explain where the prototype is
-  misleading.
+- Share a workflow, historical event or domain model with synthetic or anonymised data.
+- Challenge a claim, uncertainty classification or causal interpretation.
+- Compare Scenario with an existing risk, foresight, governance or reporting method.
 - Report a reproducible bug.
-- Propose a small, focused code change with a test.
-- Offer domain expertise, a research collaboration or a pilot opportunity through
+- Offer a small, focused code change with tests.
+- Propose a bounded pilot through
   [GitHub Discussions](https://github.com/wikstrom-bjorn/scenario/discussions).
 
-Please avoid sharing confidential project data, security-sensitive material or personal
-information in public issues and discussions.
+Do not include confidential records, credentials, personal data or
+security-sensitive architecture in public contributions.
 
 ## Development
 
-Requirements: Python 3.11 or newer. The current Core tests use only the Python standard
-library.
+Requirements: Python 3.11 or newer.
 
 ```sh
-PYTHONPATH=backend/src python3 -m unittest discover -s backend/tests -v
+python3 -m pip install -e .
+python3 -m unittest discover -s backend/tests -v
 ```
 
-For code changes:
+Run lint on changed Python files:
 
-1. Keep the domain core independent of web frameworks, databases and AI providers.
-2. Preserve immutable scenario states and deterministic operation replay.
-3. Keep analytical claims, their rationale and uncertainty visible; do not present graph
-   reachability as proof of causality.
-4. Add or update a focused test for changed behaviour.
-5. State clearly what has and has not been validated.
+```sh
+uvx ruff check backend/src/scenario_core backend/tests
+```
 
-By submitting a contribution for inclusion, you agree that it is offered under the
-repository's Apache-2.0 license, subject to that license's terms.
+## Design rules
 
-For private project, research or pilot inquiries, see the contact address in the
-[README](README.md).
+1. The analytical core must remain usable without an AI provider.
+2. Providers return proposals; Scenario validates and records approved changes.
+3. Project and scenario states remain immutable and replayable.
+4. Evidence, rationale, uncertainty and model limitations stay visible.
+5. Graph reachability is not presented as proof of causality.
+6. A score must state what it ranks and must not masquerade as probability.
+7. Add a focused test for every changed behaviour.
+8. Do not commit generated databases, reports with sensitive data or local credentials.
+
+## Pull requests
+
+Keep the change narrow and explain:
+
+- the user or analytical problem;
+- what changed;
+- what was not addressed;
+- how it was verified;
+- what evidence or assumptions remain uncertain.
+
+Contributions are offered under the repository's
+[Apache-2.0 license](LICENSE).

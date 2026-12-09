@@ -1,5 +1,8 @@
 # 💰 Funding Tracker
 
+> Historical research note. Amounts, programmes, dates and assumptions were not
+> verified for publication. This file is not evidence of customer traction.
+
 **Last Updated:** 2026-12-08  
 **Goal:** €100-200k seed round + EU grants to fund 12-month MVP + pilot phase
 
@@ -96,9 +99,7 @@ Hi [Name],
 We're building Scenario — a tool for understanding cascading consequences 
 of AI and digital transformation decisions. 
 
-We're validating market fit with interviews across tech startups, consulting 
-firms, and public sector teams. Early feedback: 8/9 respondents see the problem, 
-6/9 would pilot.
+We're validating the problem through customer discovery interviews.
 
 We're seeking €100-150k seed to hire an engineer and run customer pilots 
 (12-month runway).
