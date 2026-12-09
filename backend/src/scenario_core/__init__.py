@@ -1,4 +1,21 @@
-from .harness import ModelRouter, ScenarioHarness, TaskRoute
+from .harness import (
+    DRAFT_SYSTEM_PROMPT,
+    REPORT_SYSTEM_PROMPT,
+    UPDATE_SYSTEM_PROMPT,
+    ModelRouter,
+    ScenarioHarness,
+    TaskRoute,
+    propose_external_update,
+    propose_project_draft,
+    validate_draft_proposal,
+    validate_report_proposal,
+    validate_update_proposal,
+)
+from .loader import (
+    ProjectLoadError,
+    load_project_from_toml,
+    write_project_template,
+)
 from .models import (
     ApprovalStatus,
     Assumption,
@@ -68,6 +85,9 @@ from .reporting import render_decision_report, write_decision_report
 
 __all__ = [
     "DEFAULT_SCORING_WEIGHTS",
+    "DRAFT_SYSTEM_PROMPT",
+    "REPORT_SYSTEM_PROMPT",
+    "UPDATE_SYSTEM_PROMPT",
     "ApprovalStatus",
     "Assumption",
     "AssumptionStatus",
@@ -97,6 +117,7 @@ __all__ = [
     "OllamaProvider",
     "OpenAICompatibleProvider",
     "PrioritizedScenario",
+    "ProjectLoadError",
     "ProjectModelState",
     "ProviderError",
     "RankedImpactPath",
@@ -122,13 +143,20 @@ __all__ = [
     "challenge_assumption",
     "compare_scenarios",
     "create_baseline_scenario",
+    "load_project_from_toml",
     "modify_variable",
     "prioritize_future_scenarios",
+    "propose_external_update",
+    "propose_project_draft",
     "rank_impact_paths",
     "record_external_update",
     "render_decision_report",
     "replay_operation_chain",
     "review_risk_assessment",
     "trace_impacts",
+    "validate_draft_proposal",
+    "validate_report_proposal",
+    "validate_update_proposal",
     "write_decision_report",
+    "write_project_template",
 ]
