@@ -1,0 +1,408 @@
+{
+  "version": "1.7.23",
+  "snapshots": [
+    {
+      "label": "initial",
+      "items": {
+        "impact26": {
+          "visible": true,
+          "empty": true,
+          "pageVisible": true
+        },
+        "impact26U": {
+          "visible": false,
+          "empty": true,
+          "pageVisible": true
+        },
+        "impact27": {
+          "visible": false,
+          "empty": true,
+          "pageVisible": true
+        },
+        "impact27YN": {
+          "visible": false,
+          "empty": true,
+          "pageVisible": true
+        },
+        "riskProfile9": {
+          "visible": false,
+          "empty": true,
+          "pageVisible": true
+        },
+        "riskProfile10": {
+          "visible": false,
+          "empty": true,
+          "pageVisible": true
+        },
+        "consultationDesign1": {
+          "visible": true,
+          "empty": true,
+          "pageVisible": false
+        },
+        "consultationImplementation1": {
+          "visible": true,
+          "empty": true,
+          "pageVisible": false
+        }
+      },
+      "plain": [],
+      "allNames": [
+        "riskProfile9",
+        "riskProfile10",
+        "impact26",
+        "impact26U",
+        "impact27",
+        "impact27YN",
+        "consultationDesign1",
+        "consultationImplementation1"
+      ]
+    },
+    {
+      "label": "design; impact26=0-25% (impact27 visible, unanswered)",
+      "items": {
+        "impact26": {
+          "visible": true,
+          "empty": false,
+          "value": "item1-0",
+          "pageVisible": true
+        },
+        "impact26U": {
+          "visible": false,
+          "empty": true,
+          "pageVisible": true
+        },
+        "impact27": {
+          "visible": true,
+          "empty": true,
+          "pageVisible": true
+        },
+        "impact27YN": {
+          "visible": false,
+          "empty": true,
+          "pageVisible": true
+        },
+        "riskProfile9": {
+          "visible": true,
+          "empty": true,
+          "pageVisible": true
+        },
+        "riskProfile10": {
+          "visible": false,
+          "empty": true,
+          "pageVisible": true
+        },
+        "consultationDesign1": {
+          "visible": true,
+          "empty": true,
+          "pageVisible": true
+        },
+        "consultationImplementation1": {
+          "visible": true,
+          "empty": true,
+          "pageVisible": false
+        }
+      },
+      "plain": [
+        {
+          "name": "impact26",
+          "title": "What proportion of clients will the system be applied to?",
+          "value": "item1-0",
+          "displayValue": "0 to 25% ",
+          "isNode": true,
+          "data": [
+            {
+              "name": 0,
+              "title": "Choice",
+              "value": "item1-0",
+              "displayValue": "0 to 25% ",
+              "isNode": false
+            }
+          ]
+        }
+      ],
+      "allNames": [
+        "riskProfile9",
+        "riskProfile10",
+        "impact26",
+        "impact26U",
+        "impact27",
+        "impact27YN",
+        "consultationDesign1",
+        "consultationImplementation1"
+      ]
+    },
+    {
+      "label": "impact27=yes (answered)",
+      "items": {
+        "impact26": {
+          "visible": true,
+          "empty": false,
+          "value": "item1-0",
+          "pageVisible": true
+        },
+        "impact26U": {
+          "visible": false,
+          "empty": true,
+          "pageVisible": true
+        },
+        "impact27": {
+          "visible": true,
+          "empty": false,
+          "value": "item1-1",
+          "pageVisible": true
+        },
+        "impact27YN": {
+          "visible": true,
+          "empty": true,
+          "pageVisible": true
+        },
+        "riskProfile9": {
+          "visible": true,
+          "empty": true,
+          "pageVisible": true
+        },
+        "riskProfile10": {
+          "visible": false,
+          "empty": true,
+          "pageVisible": true
+        },
+        "consultationDesign1": {
+          "visible": true,
+          "empty": true,
+          "pageVisible": true
+        },
+        "consultationImplementation1": {
+          "visible": true,
+          "empty": true,
+          "pageVisible": false
+        }
+      },
+      "plain": [
+        {
+          "name": "impact26",
+          "title": "What proportion of clients will the system be applied to?",
+          "value": "item1-0",
+          "displayValue": "0 to 25% ",
+          "isNode": true,
+          "data": [
+            {
+              "name": 0,
+              "title": "Choice",
+              "value": "item1-0",
+              "displayValue": "0 to 25% ",
+              "isNode": false
+            }
+          ]
+        },
+        {
+          "name": "impact27",
+          "title": "Could not being subject to the use of the tool have a negative impact on an individual or groups of individuals?",
+          "value": "item1-1",
+          "displayValue": "Yes",
+          "isNode": true,
+          "data": [
+            {
+              "name": 0,
+              "title": "Choice",
+              "value": "item1-1",
+              "displayValue": "Yes",
+              "isNode": false
+            }
+          ]
+        }
+      ],
+      "allNames": [
+        "riskProfile9",
+        "riskProfile10",
+        "impact26",
+        "impact26U",
+        "impact27",
+        "impact27YN",
+        "consultationDesign1",
+        "consultationImplementation1"
+      ]
+    },
+    {
+      "label": "impact26=unknown (impact27 hidden)",
+      "items": {
+        "impact26": {
+          "visible": true,
+          "empty": false,
+          "value": "item6-0",
+          "pageVisible": true
+        },
+        "impact26U": {
+          "visible": true,
+          "empty": true,
+          "pageVisible": true
+        },
+        "impact27": {
+          "visible": false,
+          "empty": false,
+          "value": "item1-1",
+          "pageVisible": true
+        },
+        "impact27YN": {
+          "visible": false,
+          "empty": true,
+          "pageVisible": true
+        },
+        "riskProfile9": {
+          "visible": true,
+          "empty": true,
+          "pageVisible": true
+        },
+        "riskProfile10": {
+          "visible": false,
+          "empty": true,
+          "pageVisible": true
+        },
+        "consultationDesign1": {
+          "visible": true,
+          "empty": true,
+          "pageVisible": true
+        },
+        "consultationImplementation1": {
+          "visible": true,
+          "empty": true,
+          "pageVisible": false
+        }
+      },
+      "plain": [
+        {
+          "name": "impact26",
+          "title": "What proportion of clients will the system be applied to?",
+          "value": "item6-0",
+          "displayValue": "Unknown",
+          "isNode": true,
+          "data": [
+            {
+              "name": 0,
+              "title": "Choice",
+              "value": "item6-0",
+              "displayValue": "Unknown",
+              "isNode": false
+            }
+          ]
+        },
+        {
+          "name": "impact27",
+          "title": "Could not being subject to the use of the tool have a negative impact on an individual or groups of individuals?",
+          "value": "item1-1",
+          "displayValue": "Yes",
+          "isNode": true,
+          "data": [
+            {
+              "name": 0,
+              "title": "Choice",
+              "value": "item1-1",
+              "displayValue": "Yes",
+              "isNode": false
+            }
+          ]
+        }
+      ],
+      "allNames": [
+        "riskProfile9",
+        "riskProfile10",
+        "impact26",
+        "impact26U",
+        "impact27",
+        "impact27YN",
+        "consultationDesign1",
+        "consultationImplementation1"
+      ]
+    },
+    {
+      "label": "implementation phase",
+      "items": {
+        "impact26": {
+          "visible": true,
+          "empty": false,
+          "value": "item6-0",
+          "pageVisible": true
+        },
+        "impact26U": {
+          "visible": true,
+          "empty": true,
+          "pageVisible": true
+        },
+        "impact27": {
+          "visible": false,
+          "empty": false,
+          "value": "item1-1",
+          "pageVisible": true
+        },
+        "impact27YN": {
+          "visible": false,
+          "empty": true,
+          "pageVisible": true
+        },
+        "riskProfile9": {
+          "visible": false,
+          "empty": true,
+          "pageVisible": true
+        },
+        "riskProfile10": {
+          "visible": true,
+          "empty": true,
+          "pageVisible": true
+        },
+        "consultationDesign1": {
+          "visible": true,
+          "empty": true,
+          "pageVisible": false
+        },
+        "consultationImplementation1": {
+          "visible": true,
+          "empty": true,
+          "pageVisible": true
+        }
+      },
+      "plain": [
+        {
+          "name": "impact26",
+          "title": "What proportion of clients will the system be applied to?",
+          "value": "item6-0",
+          "displayValue": "Unknown",
+          "isNode": true,
+          "data": [
+            {
+              "name": 0,
+              "title": "Choice",
+              "value": "item6-0",
+              "displayValue": "Unknown",
+              "isNode": false
+            }
+          ]
+        },
+        {
+          "name": "impact27",
+          "title": "Could not being subject to the use of the tool have a negative impact on an individual or groups of individuals?",
+          "value": "item1-1",
+          "displayValue": "Yes",
+          "isNode": true,
+          "data": [
+            {
+              "name": 0,
+              "title": "Choice",
+              "value": "item1-1",
+              "displayValue": "Yes",
+              "isNode": false
+            }
+          ]
+        }
+      ],
+      "allNames": [
+        "riskProfile9",
+        "riskProfile10",
+        "impact26",
+        "impact26U",
+        "impact27",
+        "impact27YN",
+        "consultationDesign1",
+        "consultationImplementation1"
+      ]
+    }
+  ]
+}
