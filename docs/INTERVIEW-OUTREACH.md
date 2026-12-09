@@ -1,8 +1,10 @@
 # LinkedIn Interview Outreach Templates
 
 **Purpose:** Get 10+ confirmed research interviews in Week 1  
-**Strategy:** Personalized cold messages → 30% acceptance rate → 10 interviews  
-**Effort:** 50 messages = ~2.5 hours = ~1 interview per 15 minutes of effort
+**Approach:** Personalized cold messages, targeting enough volume to reach that goal.
+The 30% acceptance figure is a planning assumption, not a measured rate — treat actual
+response rates as unknown until tracked.
+**Effort:** ~50 messages, roughly 2.5 hours of writing/sending time
 
 ---
 
@@ -31,14 +33,17 @@ Björn
 
 ---
 
-**Why it works:**
-- ✅ Specific to their role (product work)
-- ✅ Mentions concrete pain (filter bubble, automation)
-- ✅ No hard sell ("No pitch")
-- ✅ Clear ask (30 min, Calendly link)
-- ✅ Respects their time
+**Why it's designed this way:**
+- Specific to their role (product work)
+- Mentions a concrete, hypothetical pain point framed as a guess ("I'd bet..."), not
+  an asserted fact
+- No hard sell ("No pitch")
+- Clear ask (30 min, Calendly link)
+- Respects their time
 
-**Expected CTR:** 25-35%
+**Response rate:** unknown until tested. Track the real number in
+[../.private-outreach/TRACKER-TEMPLATE.md](../.private-outreach/TRACKER-TEMPLATE.md)
+rather than trusting a guessed figure.
 
 ---
 
@@ -66,13 +71,15 @@ The conversation will be useful for me and I'll share anonymized findings from o
 
 ---
 
-**Why it works:**
-- ✅ Acknowledges their expertise
-- ✅ Speaks to their pain (missed dependencies)
-- ✅ Implies value exchange (findings share)
-- ✅ Casual ("bite you")
+**Why it's designed this way:**
+- Acknowledges their expertise
+- Frames a likely pain point as a guess, not an asserted fact
+- Implies value exchange (findings share) — only promise this if you'll actually
+  follow through
+- Casual tone ("bite you")
 
-**Expected CTR:** 20-30%
+**Response rate:** unknown until tested — don't quote a specific percentage before
+you have real data.
 
 ---
 
@@ -100,13 +107,13 @@ Curious to hear how you handle it today.
 
 ---
 
-**Why it works:**
-- ✅ Acknowledges sector specificity (government)
-- ✅ Mentions regulatory/governance angle
-- ✅ Implies compliance value
-- ✅ Short and direct
+**Why it's designed this way:**
+- Acknowledges sector specificity (government)
+- Mentions regulatory/governance angle
+- Implies compliance relevance without overclaiming it
+- Short and direct
 
-**Expected CTR:** 20-25%
+**Response rate:** unknown until tested.
 
 ---
 
@@ -132,12 +139,12 @@ I'm building a tool for structured scenario tracing + impact analysis. Want to c
 
 ---
 
-**Why it works:**
-- ✅ Appeals to standardization desire (enterprises love this)
-- ✅ Implies organizational solution
-- ✅ Respects their seniority (compare notes vs. teach)
+**Why it's designed this way:**
+- Appeals to standardization (relevant to enterprise teams)
+- Implies an organizational framing, not just a personal tool
+- Respects their seniority (compare notes vs. teach)
 
-**Expected CTR:** 15-20%
+**Response rate:** unknown until tested.
 
 ---
 
@@ -161,12 +168,12 @@ I'm building a tool for documenting and tracing those dependency relationships +
 
 ---
 
-**Why it works:**
-- ✅ Assumes specific technical knowledge
-- ✅ Speaks to their fear (unexpected model behavior)
-- ✅ Peer-to-peer tone ("swap stories")
+**Why it's designed this way:**
+- Assumes relevant technical context without overstating it
+- Speaks to a plausible concern (unexpected model behavior), framed as a guess
+- Peer-to-peer tone ("swap stories")
 
-**Expected CTR:** 25-30%
+**Response rate:** unknown until tested.
 
 ---
 
@@ -203,12 +210,12 @@ Before sending ANY message, fill this in:
 - Target high-value prospects
 - Longer, more personalized messages
 
-**Expected Results After 50 messages:**
-- Response rate: 20-30% = 10-15 positive responses
-- Confirmed interviews: ~70% of responses = 7-10 confirmed
-- Actual completed interviews: ~80% show rate = 6-8 actual interviews
+**Planning targets (not a forecast or a guarantee):**
+- Response rate, confirmed interviews, and show-rate are all unknowns until you have
+  real data. Don't publish or rely on a pre-set percentage.
 
-**Goal: 8-10 interviews by end of week 1**
+**Goal: 8-10 interviews by end of week 1** — a target to aim for, not an expected
+result.
 
 ---
 
@@ -314,46 +321,51 @@ is too packed?
 
 ## Measuring Success
 
-After sending 50 messages, track:
+After sending real messages, track the actual numbers (see
+[../.private-outreach/TRACKER-TEMPLATE.md](../.private-outreach/TRACKER-TEMPLATE.md)):
 
 ```
-Messages sent:          50
-Positive responses:     12 (24%)  ← Target: 15-20%
-Confirmed meetings:     10 (83%)  ← Target: >80%
-Actual completed:       8  (80%)  ← Target: >75%
+Messages sent:          [actual count]
+Positive responses:     [actual count] ([actual %])
+Confirmed meetings:     [actual count] ([actual %])
+Actual completed:       [actual count] ([actual %])
 
-No-shows:              2
-Cancellations:         1 (rescheduled to next week)
+No-shows:               [actual count]
+Cancellations:          [actual count]
 ```
 
-**Success threshold:** 8+ interviews completed
+Fill this in with real numbers as they happen. Don't pre-populate example numbers
+that could later be mistaken for a real result.
+
+**Success threshold:** 8+ interviews completed — a target, chosen before you have any
+data, not a prediction.
 
 ---
 
-## Example Sequence (Real Numbers)
+## Example Sequence (Illustrative Only — Not Real Data)
 
-**Day 1 (Tuesday):**
-- Send 5 messages → 1-2 positive responses by evening
+This shows one possible pacing pattern. Replace with what actually happens; don't
+treat the numbers below as a prediction of real response behavior.
 
-**Day 2 (Wednesday):**
+**Day 1:**
+- Send 5 messages
+
+**Day 2:**
 - Send 5 more messages
-- Follow up on 2 non-responses from Day 1
-- Schedule interviews from Day 1 responses
+- Follow up on Day 1 non-responses
+- Schedule any confirmed interviews
 
-**Day 3 (Thursday):**
+**Day 3:**
 - Send 5 more messages
-- 2-3 more positive responses expected
-- Conduct first 1-2 interviews
+- Conduct any confirmed interviews
 
-**Day 4-5 (Fri-Sat):**
-- Send final batch of 10-15 messages
-- Conduct 3-4 interviews
-- Schedule others for next week
+**Day 4-5:**
+- Send remaining messages for the week
+- Conduct confirmed interviews
 
-**Day 6-7 (Sun-Mon):**
-- Rest or final follow-ups
-- Prepare interview notes from Week 1 calls
-- Ready for Week 2
+**Day 6-7:**
+- Follow-ups
+- Prepare interview notes from the week's real calls
 
 ---
 
