@@ -9,6 +9,7 @@ from .eu_ai_act import EU_AI_ACT_PROMPT, load_eu_ai_act_context
 from .harness import (
     REPORT_SYSTEM_PROMPT,
     ModelRouter,
+    ScenarioHarness,
     TaskRoute,
     validate_report_proposal,
 )
@@ -20,7 +21,7 @@ from .operations import (
     compare_scenarios,
     create_baseline_scenario,
 )
-from .providers import MockProvider, ModelRequest
+from .providers import MockProvider, ModelRequest, ProviderError
 from .reporting import render_decision_report
 
 
@@ -49,6 +50,9 @@ def build_parser() -> argparse.ArgumentParser:
     ask.add_argument("--base-url")
     ask.add_argument("--api-key-env", default="SCENARIO_API_KEY")
     ask.add_argument("--eu-ai-act", action="store_true", help="Fetch and apply the European Commission AI Act perspective (requires network).")
+    workbench_context = subparsers.add_parser("workbench-context", help="Write a validated project brief as JSON for the local workbench.")
+    workbench_context.add_argument("project", type=Path)
+    workbench_context.add_argument("source_id")
     return parser
 
 
@@ -106,6 +110,12 @@ def main() -> None:
                 with args.output.open("x", encoding="utf-8") as handle:
                     handle.write(base_html.replace("<main>", "<main>" + section, 1))
                 print(args.output)
+        elif args.command == "workbench-context":
+            project = load_project_from_toml(args.project)
+            brief = ScenarioHarness.brief(project, args.source_id)
+            provider = MockProvider()
+            ScenarioHarness().ask_report(project, brief, "Prepare a report context.", provider=provider)
+            print(json.dumps(provider.requests[0].context, ensure_ascii=False))
         else:
             context = json.loads(args.context.read_text(encoding="utf-8"))
             if args.provider == "mock":
@@ -127,7 +137,7 @@ def main() -> None:
             if source is not None:
                 result["source_context"] = {key: source[key] for key in ("url", "retrieved_at", "sha256")}
             print(json.dumps(result, indent=2, ensure_ascii=False))
-    except (OSError, ValueError, TypeError) as error:
+    except (OSError, ValueError, TypeError, ProviderError) as error:
         parser.exit(2, f"scenario: {error}\n")
 
 

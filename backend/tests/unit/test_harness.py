@@ -266,6 +266,18 @@ class ScenarioHarnessTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "encoding"):
             load_eu_ai_act_context()
 
+    def test_cli_reports_provider_failure_without_traceback(self) -> None:
+        from scenario_core.cli import main
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "context.json"
+            path.write_text("{}", encoding="utf-8")
+            with patch.object(sys, "argv", ["scenario", "ask", str(path), "Review"]), \
+                 patch("scenario_core.cli.MockProvider") as provider, \
+                 self.assertRaises(SystemExit) as exit_info:
+                provider.return_value.generate.side_effect = ProviderError("No valid structured response")
+                main()
+            self.assertEqual(exit_info.exception.code, 2)
+
     def test_report_chat_rejects_incomplete_provider_schema(self) -> None:
         class InvalidProvider:
             name = "invalid"

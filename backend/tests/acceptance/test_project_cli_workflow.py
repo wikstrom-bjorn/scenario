@@ -1,4 +1,5 @@
 """A human-reviewed project can be analysed without a model provider."""
+import json
 import subprocess
 import sys
 import tempfile
@@ -44,6 +45,22 @@ class ProjectWorkflowTest(unittest.TestCase):
             self.assertIn("challenged", html)
             self.assertIn("example_variable", html)
             self.assertIn("not a recalculated", html)
+
+    def test_workbench_context_requires_review_and_exposes_structured_brief(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "project.toml"
+            self.assertEqual(self.run_cli("init", path).returncode, 0)
+            rejected = self.run_cli("workbench-context", path, "example_assumption")
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn("human review", rejected.stderr)
+            path.write_text(path.read_text().replace('review_status = "draft"', 'review_status = "approved"'))
+            result = self.run_cli("workbench-context", path, "example_assumption")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            data = json.loads(result.stdout)
+            self.assertEqual(data["project"]["project_id"], "change-me")
+            self.assertEqual(data["brief"]["source_id"], "example_assumption")
+            self.assertTrue(data["brief"]["ranked_paths"])
+            self.assertIn("evidence_sources", data)
 
     def test_toml_round_trip_and_bad_reference(self):
         with tempfile.TemporaryDirectory() as directory:

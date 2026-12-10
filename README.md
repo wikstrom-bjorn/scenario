@@ -117,6 +117,17 @@ confidential project definitions or personally identifying data.
 
 Open `examples/citizen-triage-report.html` in a browser.
 
+## Local desktop workbench
+
+[Scenario Workbench](workbench/README.md) is a Rust/Tauri desktop prototype for
+creating and reviewing local project definitions, validating them with the
+Python core, producing baseline reports and structural comparisons, and asking a
+local model about a reviewed brief. Its interface follows the system language
+(Swedish or English, with English fallback). The EU AI Act perspective is opt-in
+and uses a fetched Commission overview, not the full regulation; a small local
+model may time out on that source. The app uses the current Scenario checkout and
+a local Ollama server; it is not yet a packaged standalone application.
+
 Ask a local Ollama model about a serialized report context:
 
 ```sh
@@ -151,7 +162,7 @@ endpoint can be selected with `--provider api --base-url URL`. Credentials come 
 
 ```text
 Interfaces
-  CLI · HTML report · future web/API
+  CLI · Tauri workbench · HTML report · future web/API
 
 Scenario harness
   model routing · structured operations · validation · human approval

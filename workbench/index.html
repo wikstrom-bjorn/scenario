@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <title>Scenario · Workbench</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+  <body style="visibility: hidden">
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Projects and navigation" data-i18n-aria-label="sidebarLabel">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">◈</span><span>scenario<small data-i18n="brand">WORKBENCH</small></span></div>
+        <div class="sidebar-heading"><span data-i18n="projectsHeading">PROJECTS</span><span id="project-count" aria-label="Number of projects" data-i18n-aria-label="projectCountLabel">0</span></div>
+        <nav id="project-list" aria-label="Project list" data-i18n-aria-label="projectListLabel"><p class="empty-list" data-i18n="loading">Loading projects…</p></nav>
+        <form id="create-form" class="create-form">
+          <label for="new-id" data-i18n="newProject">New project</label>
+          <div class="create-row"><input id="new-id" name="id" type="text" autocomplete="off" placeholder="project-name" data-i18n-placeholder="projectPlaceholder" required /><button type="submit" data-action aria-label="Create project" data-i18n-aria-label="createProject" title="Create project" data-i18n-title="createProject">＋</button></div>
+          <p class="hint" data-i18n="uniqueId">Use a unique project ID.</p>
+        </form>
+        <div class="sidebar-foot"><span class="local-dot" aria-hidden="true"></span> <span data-i18n="localWorkbench">Local workbench</span> <span class="foot-note" data-i18n="euMode">· EU mode fetches an external source</span></div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar"><div class="breadcrumb"><span data-i18n="workbenchHeading">WORKBENCH</span> <span aria-hidden="true">/</span> <strong id="top-project" data-i18n="chooseProject">Select a project</strong></div><div class="top-right"><span class="local-dot" aria-hidden="true"></span> <span data-i18n="localAnalysis">Local analysis</span></div></header>
+        <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+        <div class="workspace">
+          <section class="intro" aria-labelledby="page-title"><p class="eyebrow" data-i18n="introEyebrow">SCENARIO / ANALYSIS TOOL</p><h1 id="page-title" data-i18n="introTitle">From assumption to insight.</h1><p data-i18n="introDescription">Review the project brief, test assumptions, and keep people in control of decisions.</p></section>
+          <div id="work-area" class="work-area" hidden>
+            <section class="editor-panel panel" aria-labelledby="editor-title">
+              <div class="panel-head"><div><p class="eyebrow" data-i18n="briefEyebrow">01 / BRIEF</p><h2 id="editor-title" data-i18n="projectDefinition">Project definition</h2></div><span id="save-state" class="state-pill" data-i18n="saved">Saved</span></div>
+              <div class="filebar"><span class="file-icon" aria-hidden="true">▤</span><span id="file-name">project.toml</span><span class="file-type">TOML</span></div>
+              <label class="visually-hidden" for="editor" data-i18n="editorLabel">Edit the project's TOML content</label>
+              <textarea id="editor" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="editor-help"></textarea>
+              <div class="editor-bottom"><p id="editor-help" data-i18n="editorHelp">Changes are not saved automatically. Save before validating or running an analysis.</p><button id="save-button" class="button primary" type="button" data-action><span data-i18n="saveChanges">Save changes</span> <span aria-hidden="true">↗</span></button></div>
+              <div class="review-box"><div><strong data-i18n="humanReview">Human review</strong><p><span data-i18n="reviewHelpStart">Review every claim in the TOML file. Approval explicitly changes</span> <code>review_status</code> <span data-i18n="reviewHelpEnd">to</span> <code>approved</code><span data-i18n="reviewHelpSave">; then save.</span></p></div><label class="check-line"><input id="review-confirm" type="checkbox" /> <span data-i18n="reviewConfirm">I have reviewed the brief</span></label><button id="approve-button" class="button subtle" type="button" data-action data-i18n="markReviewed" disabled>Mark as reviewed</button></div>
+            </section>
+
+            <div class="right-column">
+              <section class="panel controls-panel" aria-labelledby="analysis-title"><div class="panel-head"><div><p class="eyebrow" data-i18n="runEyebrow">02 / RUN</p><h2 id="analysis-title" data-i18n="analysisTitle">Analysis</h2></div><span id="review-badge" class="state-pill" data-i18n="reviewDraft">Draft</span></div>
+                <label for="assumption" data-i18n="assumptionLabel">Assumption to test</label><select id="assumption"><option value="" data-i18n="chooseAssumption">Select an assumption</option></select><p class="hint"><span data-i18n="assumptionHelp">IDs are read from</span> <code>[[assumptions]]</code> <span data-i18n="projectFileSuffix">in the project file.</span></p>
+                <div class="action-grid"><button id="validate-button" class="button subtle" type="button" data-action>✓ &nbsp;<span data-i18n="validate">Validate</span></button><button id="report-button" class="button subtle" type="button" data-action>▤ &nbsp;<span data-i18n="report">Report</span></button><button id="compare-button" class="button subtle" type="button" data-action>⇄ &nbsp;<span data-i18n="compare">Compare</span></button></div>
+                <p class="hint" data-i18n="savedOnly">Validation and analysis use only saved project content.</p>
+              </section>
+              <section class="panel model-panel" aria-labelledby="model-title"><div class="panel-head"><div><p class="eyebrow" data-i18n="modelEyebrow">03 / LOCAL MODEL</p><h2 id="model-title" data-i18n="askModel">Ask the model</h2></div><span class="model-symbol" aria-hidden="true">✳</span></div>
+                <form id="ask-form"><label for="model" data-i18n="modelName">Model name (local)</label><input id="model" type="text" value="phi3:14b" placeholder="e.g. phi3:14b" data-i18n-placeholder="modelPlaceholder" required autocomplete="off" /><label for="question" data-i18n="yourQuestion">Your question</label><textarea id="question" rows="3" required placeholder="What happens if the assumption does not hold?" data-i18n-placeholder="questionPlaceholder"></textarea><label class="check-line act-toggle"><input id="eu-ai-act" type="checkbox" /><span data-i18n="euPerspective">Include EU AI Act perspective</span></label><button id="ask-button" class="button primary full" type="submit" data-action><span data-i18n="askQuestion">Ask question</span> <span aria-hidden="true">↗</span></button></form>
+                <p class="hint" data-i18n="modelDisclaimer">Model responses are suggestions, not reviewed decisions.</p>
+              </section>
+            </div>
+            <section class="panel output-panel" aria-labelledby="output-title"><div class="panel-head"><div><p class="eyebrow" data-i18n="resultsEyebrow">04 / RESULTS</p><h2 id="output-title" data-i18n="resultsTitle">Results</h2></div><span id="output-kind" class="file-type" data-i18n="noResult">NO RESULT</span></div><p id="output-placeholder" class="output-placeholder" data-i18n="outputPlaceholder">Run validation, create a report, or ask a question to see results here.</p><pre id="text-output" class="text-output" hidden></pre><iframe id="report-frame" class="report-frame" sandbox="" title="Isolated analysis report preview" data-i18n-title="reportFrameTitle" referrerpolicy="no-referrer" hidden></iframe></section>
+          </div>
+          <div id="welcome" class="welcome"><span aria-hidden="true">◈</span><h2 data-i18n="welcomeTitle">Select a project to begin</h2><p data-i18n="welcomeDescription">Open an existing project from the list or create a new one.</p></div>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
