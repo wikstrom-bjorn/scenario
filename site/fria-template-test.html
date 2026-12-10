@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stress-testing the draft FRIA template | Scenario</title>
+<meta name="description" content="We filled in the European Commission's draft FRIA template for a fictional municipal case and changed its premises one at a time. Most changes reached nearly every section, and three of four premises had no field to record them.">
+<meta property="og:title" content="Stress-testing the draft FRIA template">
+<meta property="og:description" content="What happens to a fundamental rights impact assessment when the premises behind it change? A structural test of the Commission's November 2026 draft.">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .article { max-width:760px; }
+  .article h2 { margin-top:8px; }
+  .article p, .article li { max-width:68ch; }
+  blockquote { margin:16px 0; padding:12px 18px; border-left:4px solid var(--accent); background:var(--panel); color:var(--ink); }
+  blockquote cite { display:block; margin-top:6px; color:var(--muted); font-style:normal; font-size:.9rem; }
+  .scroll { overflow-x:auto; margin-top:20px; }
+  table { border-collapse:collapse; width:100%; min-width:560px; background:var(--panel); }
+  th, td { border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top; }
+  th { background:var(--ok-bg); }
+  td.n { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .finding { background:var(--panel); border:1px solid var(--line); border-left:6px solid var(--warn); border-radius:12px; padding:16px 20px; margin:16px 0; }
+  .finding h3 { margin:0 0 6px; font-size:1.1rem; }
+  .finding p { margin:6px 0 0; }
+  .proposal { background:var(--panel); border:1px solid var(--line); border-left:6px solid var(--accent); border-radius:12px; padding:16px 20px; margin:16px 0; }
+  .proposal h3 { margin:0 0 6px; font-size:1.1rem; }
+  .proposal p { margin:6px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="./">SCENARIO <small>by Base76 Research Lab</small></a>
+    <div class="links">
+      <a href="#results">Results</a>
+      <a href="#findings">Findings</a>
+      <a href="#proposals">Proposals</a>
+      <a href="#limits">Limits</a>
+      <a href="pilot.html">Pilot offer</a>
+    </div>
+  </nav>
+
+  <header class="hero article">
+    <div class="eyebrow">Analysis · 10 December 2026 · Draft FRIA template of 16 November 2026</div>
+    <h1>Stress-testing the draft FRIA template.</h1>
+    <p class="lede">We filled in the European Commission's draft template for a fundamental rights
+      impact assessment for a fictional municipal case, then changed its premises one at a time.
+      Three of four changes reached almost every section, including the public summary. Three of
+      the four premises had no field in which a deployer would record them.</p>
+  </header>
+
+  <section class="article" id="why">
+    <h2>Why test updates</h2>
+    <p>Article 27(2) of the AI Act requires deployers to update a FRIA when its elements change.
+      The draft explanatory notice puts it this way:</p>
+    <blockquote>“The FRIA needs to be updated under Article 27(2) AI Act if any of the relevant
+      factors have changed, for example, the processes concerned, the persons affected, or the
+      version of the system or its underlying model, or if the assessment is no longer up to date.”
+      <cite>Draft Explanatory Notice, p. 4</cite></blockquote>
+    <p>The draft template supports this with a question in Section 1: <i>“Is this FRIA an update to a
+      previously submitted FRIA?”</i>, followed by a request to <i>“summarise the element(s) that
+      have changed in the relevant sections below.”</i> That works once a deployer knows something
+      has changed. We wanted to see what the template helps a deployer notice, and what a single
+      change does to the rest of the document.</p>
+  </section>
+
+  <section class="article" id="method">
+    <h2>Method</h2>
+    <ol>
+      <li><b>Case.</b> A fictional municipality uses a provider's system to flag applications for
+        financial assistance for extra verification before a case officer decides (Annex III,
+        essential public services and benefits). The full model is
+        <a href="https://github.com/wikstrom-bjorn/scenario/blob/main/backend/src/scenario_core/demo/ekbacka_fria.toml">public</a>.</li>
+      <li><b>Model.</b> Four assumptions, three variables and five consequences, linked by twelve
+        stated dependencies, three risks and four response measures. Each Article 27(1) element
+        (a–f) names the model entities it rests on.</li>
+      <li><b>Mapping.</b> Each question in the draft template is mapped to the element it answers.
+        Section 7 and the public summary for the EU database summarise other sections, so they
+        depend on those.</li>
+      <li><b>Changes.</b> One premise at a time is marked as no longer holding. Scenario traces the
+        stated dependencies and flags every element, and therefore every template question, that
+        rests on something reachable from the change.</li>
+    </ol>
+  </section>
+
+  <section class="article" id="results">
+    <h2>Results</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Premise that stops holding</th><th>Art. 27(1) elements</th><th>Template questions</th><th>Public summary</th><th>Where the template records the premise</th></tr></thead>
+        <tbody>
+          <tr><td>Case officers can review every flag properly (capacity)</td><td class="n">a, c, d, e, f</td><td class="n">14 of 15</td><td class="n">6 of 6</td><td>Nowhere. 5.2 asks about competence, training, authority and support, not capacity.</td></tr>
+          <tr><td>The provider's model version stays as documented</td><td class="n">all six</td><td class="n">15 of 15</td><td class="n">6 of 6</td><td>Nowhere. The notice names model version as an update trigger; Section 1 has no field for it.</td></tr>
+          <tr><td>Applicants resemble the provider's validation population</td><td class="n">all six</td><td class="n">15 of 15</td><td class="n">6 of 6</td><td>Nowhere explicitly. Section 3 records who is affected, not how they compare with the provider's data.</td></tr>
+          <tr><td>Applicants know how to request reassessment</td><td class="n">f</td><td class="n">3 of 15</td><td class="n">1 of 6</td><td>6.2 (how complainants are informed).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="src">Generated reports:
+      <a href="template-test/capacity.html">capacity</a> ·
+      <a href="template-test/model-version.html">model version</a> ·
+      <a href="template-test/case-mix.html">case mix</a> ·
+      <a href="template-test/appeal-route.html">appeal route</a>. Each shows the dependency path behind every flag.</p>
+  </section>
+
+  <section class="article" id="findings">
+    <h2>Findings</h2>
+    <div class="finding"><h3>1. A change in one premise reaches almost the whole document</h3>
+      <p>Operational premises such as review capacity or the model version feed the description of
+        use, the risks, the oversight and the measures at once. The Section 1 update question asks
+        for changed elements to be summarised, but leaves it to the deployer to work out which
+        sections a change reaches. In three of four runs the answer was almost all of them.</p></div>
+    <div class="finding"><h3>2. The premises that trigger updates have no place in the template</h3>
+      <p>The notice names the model version as an update trigger, but no field records which
+        version was assessed. (Section 1 has a “Version and date” field, which appears to refer to
+        the assessment itself.) Without a recorded baseline, a deployer cannot later tell whether a
+        trigger has occurred.</p></div>
+    <div class="finding"><h3>3. Oversight capacity is not asked for</h3>
+      <p>Question 5.2 covers <i>“competence, training and authority, as well as the necessary
+        support”</i>. Capacity, meaning how many outputs each overseer must review in the time
+        available, is not asked for, although Question 2.2 asks about frequency of use. In our case
+        a fall in capacity reached five of six elements through automation bias.</p></div>
+    <div class="finding"><h3>4. Monitoring looks for materialised harm, not changed premises</h3>
+      <p>Question 6.1 asks what mechanisms <i>“detect whether risks to fundamental rights have
+        materialised”</i>. These are lagging signals. Leading signals, that the premises of the
+        assessment no longer hold, are not asked for, although they are what Article 27(2) turns on.</p></div>
+    <div class="finding"><h3>5. The public summary goes stale with the assessment</h3>
+      <p>All four changes reached the summary that public bodies register in the EU database, and
+        three of them reached all six of its parts. The draft notice does not say whether, or how quickly, that summary must be
+        updated when the assessment is.</p></div>
+  </section>
+
+  <section class="article" id="proposals">
+    <h2>Proposals for the template</h2>
+    <div class="proposal"><h3>A. Record the version assessed</h3>
+      <p>In Section 1, add: the version of the AI system or model, and of the instructions for use,
+        that this assessment covers.</p></div>
+    <div class="proposal"><h3>B. Add “key premises and review triggers”</h3>
+      <p>An optional field per section: what this answer depends on, which observable change would
+        require it to be revisited, and who watches for it. This turns Article 27(2) from a
+        recollection exercise into a checklist.</p></div>
+    <div class="proposal"><h3>C. Ask about oversight capacity in 5.2</h3>
+      <p>Expected volume of outputs per overseer and period, and the time available per review,
+        read together with the frequency stated in 2.2.</p></div>
+    <div class="proposal"><h3>D. Ask for leading indicators in 6.1</h3>
+      <p>Alongside detecting materialised harm, ask which indicators would show that the
+        assessment's premises have changed.</p></div>
+    <div class="proposal"><h3>E. Structure the update</h3>
+      <p>When the FRIA is an update, let the deployer tick which sections changed and name the
+        trigger. Clarify whether the public summary must be updated at the same time.</p></div>
+  </section>
+
+  <section class="article" id="limits">
+    <h2>Limits</h2>
+    <div class="honest">
+      <ul>
+        <li>The case is fictional and the dependencies are our own reasoned assumptions. The results
+          show structure, not the behaviour of a real deployment.</li>
+        <li>The mapping works at the level of Article 27(1) elements. A finer, per-question mapping
+          would flag fewer questions in some runs.</li>
+        <li>The model is densely connected by design; a sparser real model would usually produce
+          narrower flags. Reachability is a prompt for review, not proof of harm.</li>
+        <li>The draft may change before adoption. This is not legal advice.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="article" id="reproduce">
+    <h2>Reproduce</h2>
+    <pre><code>uvx --from scenario-harness scenario demo --output-dir ekbacka
+scenario fria ekbacka/ekbacka_fria.toml --changed a_review_capacity \
+  --output capacity.html --json capacity.json</code></pre>
+    <p class="src">Change IDs used: <code>a_review_capacity</code>, <code>a_model_version_fixed</code>,
+      <code>a_case_mix_stable</code>, <code>a_appeal_route_known</code>. Template mapping from version 0.4.1.</p>
+    <p>Questions or a real case to test? <a href="mailto:bjorn@bjornwikstrom.com?subject=FRIA%20template%20test">bjorn@bjornwikstrom.com</a></p>
+  </section>
+</div>
+<footer>
+  <div class="wrap row">
+    <span>Scenario · Base76 Research Lab · Skåne, Sweden</span>
+    <span>Not legal advice · EUPL-1.2 · <a href="https://github.com/wikstrom-bjorn/scenario">Source</a></span>
+  </div>
+</footer>
+</body>
+</html>
