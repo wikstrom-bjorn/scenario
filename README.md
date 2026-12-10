@@ -18,6 +18,7 @@
 
 <p align="center">
   <a href="https://github.com/wikstrom-bjorn/scenario/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/wikstrom-bjorn/scenario/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="https://pypi.org/project/scenario-harness/"><img alt="PyPI" src="https://img.shields.io/pypi/v/scenario-harness"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-176b55">
   <img alt="License Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-176b55">
 </p>
@@ -60,13 +61,13 @@ in November 2026. The template standardises the record. Scenario keeps it curren
 ## Try it in one minute
 
 ```sh
-uvx --from git+https://github.com/wikstrom-bjorn/scenario scenario demo --open
+uvx --from scenario-harness scenario demo --open
 ```
 
 or with pip:
 
 ```sh
-pip install git+https://github.com/wikstrom-bjorn/scenario
+pip install scenario-harness
 scenario demo --open
 ```
 
