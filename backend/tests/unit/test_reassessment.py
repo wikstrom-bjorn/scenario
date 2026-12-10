@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from scenario_core import (
     Assumption,
@@ -66,7 +66,7 @@ class ReassessmentTest(unittest.TestCase):
             summary="New guidance changes the oversight requirements.",
             source_reference="https://example.org/oversight-guidance",
             affected_entity_ids=("human_oversight",),
-            recorded_at=datetime(2026, 12, 8, 10, 0, tzinfo=timezone.utc),
+            recorded_at=datetime(2026, 12, 8, 10, 0, tzinfo=UTC),
         )
 
     def test_external_update_reopens_only_connected_risks_in_new_state(self) -> None:
@@ -143,7 +143,7 @@ class ReassessmentTest(unittest.TestCase):
             summary="An update references a model entity that does not exist.",
             source_reference="https://example.org/update",
             affected_entity_ids=("missing",),
-            recorded_at=datetime(2026, 12, 8, 10, 0, tzinfo=timezone.utc),
+            recorded_at=datetime(2026, 12, 8, 10, 0, tzinfo=UTC),
         )
 
         with self.assertRaisesRegex(ValueError, "unknown entities"):

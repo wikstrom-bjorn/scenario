@@ -25,3 +25,19 @@ jobs:
         run: python -m pip install -e .
       - name: Run unit and acceptance tests
         run: python -m unittest discover -s backend/tests -v
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Build wheel and sdist
+        run: python -m pip install build && python -m build
+      - name: Install the wheel outside the source tree and run the demo
+        run: |
+          python -m venv /tmp/wheel-env
+          /tmp/wheel-env/bin/pip install dist/*.whl
+          cd /tmp && /tmp/wheel-env/bin/scenario demo --output-dir /tmp/demo-check
+          test -s /tmp/demo-check/fria-after-change.html

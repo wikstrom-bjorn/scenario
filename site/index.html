@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scenario — keep your AI impact assessment true after go-live</title>
+<meta name="description" content="Scenario traces what a changed assumption affects and shows which parts of an EU AI Act Article 27 fundamental rights impact assessment to revisit, with the reasoning path. Open source, local-first.">
+<meta property="og:title" content="Scenario — keep your AI impact assessment true after go-live">
+<meta property="og:description" content="When an assumption behind an AI system changes, see which Article 27 FRIA elements need review, and why.">
+<style>
+  :root {
+    --ink:#14201b; --muted:#56655d; --paper:#f5f2ea; --panel:#fffdf8; --line:#d3d9d4;
+    --accent:#176b55; --accent-ink:#ffffff; --warn:#9c5b19; --warn-bg:#f6ead9; --ok-bg:#e3efe9;
+    --code:#0f1a16; --code-ink:#d8efe5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#e7eee9; --muted:#9db0a6; --paper:#0f1613; --panel:#16201b; --line:#2a3832;
+      --accent:#56c9a4; --accent-ink:#06261c; --warn:#e3a25c; --warn-bg:#33261a; --ok-bg:#183128;
+      --code:#08100d; --code-ink:#c9eadb; color-scheme: dark; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink);
+    font:17px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color:var(--accent); }
+  .wrap { max-width:1060px; margin:0 auto; padding-inline:clamp(16px,4vw,32px); }
+  nav { display:flex; justify-content:space-between; align-items:center; padding-block:20px; gap:16px; flex-wrap:wrap; }
+  .brand { font-weight:800; letter-spacing:.14em; text-decoration:none; color:var(--ink); }
+  .brand small { font-weight:500; letter-spacing:0; color:var(--muted); margin-left:8px; }
+  nav .links { display:flex; gap:20px; flex-wrap:wrap; font-size:.95rem; }
+  nav .links a { color:var(--muted); text-decoration:none; }
+  nav .links a:hover { color:var(--ink); }
+  .hero { padding-block:clamp(40px,8vw,96px) 48px; }
+  .eyebrow { color:var(--accent); font-weight:700; font-size:.9rem; letter-spacing:.08em; text-transform:uppercase; }
+  h1 { font-size:clamp(2.2rem,6vw,4.1rem); line-height:1.04; margin:12px 0 20px; letter-spacing:-.02em; max-width:18ch; }
+  .lede { font-size:clamp(1.1rem,2.2vw,1.3rem); color:var(--muted); max-width:58ch; }
+  .cta { display:flex; gap:12px; flex-wrap:wrap; margin-top:28px; }
+  .btn { display:inline-block; padding:12px 20px; border-radius:10px; font-weight:700; text-decoration:none; border:2px solid var(--accent); }
+  .btn.primary { background:var(--accent); color:var(--accent-ink); }
+  .btn.ghost { color:var(--accent); }
+  pre { background:var(--code); color:var(--code-ink); padding:16px 18px; border-radius:10px; overflow-x:auto;
+    font:14.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; margin:20px 0 0; }
+  .diagram { margin-top:48px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px; overflow-x:auto; }
+  .diagram svg { display:block; width:100%; min-width:640px; height:auto; }
+  .diagram text { font:600 13px ui-sans-serif, system-ui, sans-serif; fill:var(--ink); }
+  .diagram .sub { font-weight:400; fill:var(--muted); font-size:12px; }
+  .diagram .box { fill:var(--paper); stroke:var(--line); stroke-width:1.5; }
+  .diagram .changed { fill:var(--warn-bg); stroke:var(--warn); }
+  .diagram .review { fill:var(--warn-bg); stroke:var(--warn); }
+  .diagram .current { fill:var(--ok-bg); stroke:var(--accent); }
+  .diagram .edge { stroke:var(--muted); stroke-width:1.6; fill:none; marker-end:url(#arrow); }
+  .diagram .arrowhead { fill:var(--muted); }
+  section { padding-block:56px; border-top:1px solid var(--line); }
+  h2 { font-size:clamp(1.6rem,3.4vw,2.3rem); line-height:1.15; margin:0 0 16px; letter-spacing:-.01em; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:18px; margin-top:28px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px 22px; }
+  .card h3 { margin:0 0 8px; font-size:1.1rem; }
+  .card p { margin:0; color:var(--muted); }
+  .num { font-size:2rem; font-weight:800; color:var(--accent); line-height:1; display:block; margin-bottom:8px; }
+  .steps { counter-reset:step; display:grid; gap:14px; margin-top:24px; padding:0; list-style:none; }
+  .steps li { counter-increment:step; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px 16px 64px; position:relative; }
+  .steps li::before { content:counter(step); position:absolute; left:18px; top:14px; width:32px; height:32px; border-radius:50%;
+    background:var(--accent); color:var(--accent-ink); font-weight:800; display:grid; place-items:center; }
+  .honest { background:var(--panel); border:1px solid var(--line); border-left:6px solid var(--warn); border-radius:12px; padding:18px 22px; }
+  .honest ul { margin:8px 0 0; padding-left:20px; }
+  .src { font-size:.85rem; color:var(--muted); }
+  footer { padding-block:40px 64px; border-top:1px solid var(--line); color:var(--muted); font-size:.95rem; }
+  footer .row { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="./">SCENARIO <small>by Base76 Research Lab</small></a>
+    <div class="links">
+      <a href="#why-now">Why now</a>
+      <a href="#how">How it works</a>
+      <a href="#partners">Pilots &amp; partners</a>
+      <a href="https://github.com/wikstrom-bjorn/scenario">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="eyebrow">EU AI Act · Article 27 · Fundamental rights impact assessment</div>
+    <h1>Keep your AI impact assessment true after go-live.</h1>
+    <p class="lede">An impact assessment is written once. The assumptions behind it keep moving:
+      staffing, case mix, the provider's model version. Scenario traces what a changed
+      assumption affects and shows which parts of your FRIA to revisit, with the reasoning
+      path behind every flag.</p>
+    <div class="cta">
+      <a class="btn primary" href="demo/fria-after-change.html">See the live demo</a>
+      <a class="btn ghost" href="#partners">Pilot it with us</a>
+    </div>
+    <pre><code>uvx --from git+https://github.com/wikstrom-bjorn/scenario scenario demo --open</code></pre>
+
+    <div class="diagram" aria-label="Diagram: a changed assumption propagates through the model and flags FRIA elements for review">
+      <svg viewBox="0 0 980 300" role="img">
+        <title>A changed assumption flags linked FRIA elements</title>
+        <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M0 0L10 5L0 10z"/></marker></defs>
+        <rect class="box changed" x="10" y="115" width="190" height="70" rx="10"/>
+        <text x="24" y="143">Assumption changes</text>
+        <text class="sub" x="24" y="164">Review capacity drops 20 %</text>
+        <rect class="box" x="250" y="40" width="190" height="60" rx="10"/>
+        <text x="264" y="66">Less time per flag</text><text class="sub" x="264" y="86">variable</text>
+        <rect class="box" x="250" y="200" width="190" height="60" rx="10"/>
+        <text x="264" y="226">Automation bias</text><text class="sub" x="264" y="246">consequence</text>
+        <rect class="box" x="490" y="120" width="190" height="60" rx="10"/>
+        <text x="504" y="146">Wrongful delays</text><text class="sub" x="504" y="166">consequence → risk</text>
+        <path class="edge" d="M200 140 C225 120 225 80 248 72"/>
+        <path class="edge" d="M345 100 L345 198"/>
+        <path class="edge" d="M440 228 C465 228 465 160 488 152"/>
+        <g>
+          <rect class="box review" x="740" y="14" width="230" height="36" rx="8"/><text x="754" y="37">27(1)(a) processes · review</text>
+          <rect class="box current" x="740" y="58" width="230" height="36" rx="8"/><text x="754" y="81">27(1)(b) period of use · current</text>
+          <rect class="box review" x="740" y="102" width="230" height="36" rx="8"/><text x="754" y="125">27(1)(c) affected groups · review</text>
+          <rect class="box review" x="740" y="146" width="230" height="36" rx="8"/><text x="754" y="169">27(1)(d) risks of harm · review</text>
+          <rect class="box review" x="740" y="190" width="230" height="36" rx="8"/><text x="754" y="213">27(1)(e) human oversight · review</text>
+          <rect class="box review" x="740" y="234" width="230" height="36" rx="8"/><text x="754" y="257">27(1)(f) measures · review</text>
+        </g>
+        <path class="edge" d="M680 150 C710 150 712 125 736 120"/>
+        <path class="edge" d="M680 150 C710 150 712 164 736 164"/>
+        <path class="edge" d="M680 160 C715 175 700 250 736 252"/>
+        <path class="edge" d="M440 70 C600 40 680 32 736 32"/>
+        <path class="edge" d="M440 238 C600 230 690 210 736 208"/>
+      </svg>
+    </div>
+    <p class="src">From the fictional demo case in the repository. Every flag links back to a traced dependency path.</p>
+  </header>
+
+  <section id="why-now">
+    <h2>Why now</h2>
+    <p class="lede">Public bodies that deploy high-risk AI must assess the impact on fundamental
+      rights before first use, and update the assessment when its elements change.</p>
+    <div class="grid">
+      <div class="card"><span class="num">2 Dec 2027</span><h3>Annex III obligations apply</h3>
+        <p>The Digital Omnibus moved high-risk obligations, including the FRIA duty for public
+        deployers, to this date. Organisations are preparing now.</p></div>
+      <div class="card"><span class="num">Art. 27(2)</span><h3>The duty to keep it current</h3>
+        <p>If any element of the assessment has changed or is no longer up to date, the deployer
+        must update it. That is a monitoring problem, not a one-off document.</p></div>
+      <div class="card"><span class="num">Template</span><h3>The record is standardised</h3>
+        <p>The AI Office's FRIA template (draft published Nov 2026) will become an automated
+        tool. Scenario complements it: the template records, Scenario tells you when and why to revisit.</p></div>
+    </div>
+    <p class="src">Sources: <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">Regulation (EU) 2024/1689, Art. 27</a> ·
+      <a href="https://digital-strategy.ec.europa.eu/en/news/commission-seeks-feedback-draft-template-fundamental-rights-impact-assessment-under-ai-act">European Commission, draft FRIA template</a> ·
+      <a href="https://www.imy.se/blogg/fragor-och-svar-om-ai-forordningen2/">IMY, revised timeline</a>.</p>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><b>Model what the assessment rests on.</b> Assumptions, variables, consequences, risks,
+        response actions and IF/WHEN scenarios, in a plain TOML file your team owns.</li>
+      <li><b>Link each Article 27(1) element to the model.</b> Processes, period of use, affected
+        groups, risks of harm, human oversight and measures each name the entities they depend on.</li>
+      <li><b>Change an assumption and get the review list.</b> Scenario traces every reachable
+        dependency and marks each FRIA element as current, due for review, or missing, with the path that explains why.</li>
+    </ol>
+    <div class="grid">
+      <div class="card"><h3>Traceable, not a black box</h3><p>Deterministic dependency tracing and replayable history. Language models may propose; they never decide.</p></div>
+      <div class="card"><h3>Human approval gate</h3><p>Drafts are refused until an accountable person marks the model as reviewed.</p></div>
+      <div class="card"><h3>Local-first</h3><p>Runs on your own machine with SQLite and optional local models. Citizen data never needs to leave your infrastructure.</p></div>
+      <div class="card"><h3>Honest by design</h3><p>Reachability is labelled as a prompt for review, not proof of harm. Scores rank; they are not probabilities.</p></div>
+    </div>
+  </section>
+
+  <section id="status">
+    <h2>Where it stands</h2>
+    <div class="honest">
+      <b>An open-source research prototype, stated plainly.</b>
+      <ul>
+        <li>Working: modelling, dependency tracing, evidence and scenario layers, HTML decision briefs, the Article 27 currency check, CLI and test suite.</li>
+        <li>Shown publicly: an <a href="https://github.com/wikstrom-bjorn/scenario/tree/main/examples/aia_issue_1124">external-issue pilot</a> on the Government of Canada's Algorithmic Impact Assessment tool, including a finding that disproved our own hypothesis.</li>
+        <li>Not yet: a pilot with a public body, production deployment, or any legal or compliance certification.</li>
+      </ul>
+    </div>
+    <div class="cta">
+      <a class="btn ghost" href="demo/fria-baseline.html">FRIA baseline</a>
+      <a class="btn ghost" href="demo/decision-brief.html">Decision brief</a>
+      <a class="btn ghost" href="examples/citizen-triage-report.html">Citizen triage example</a>
+    </div>
+  </section>
+
+  <section id="partners">
+    <h2>Pilots &amp; partners</h2>
+    <p class="lede">We are looking for one or two public-sector teams preparing a FRIA, and for
+      partners who advise them, to test Scenario on a real, bounded case before December 2027.</p>
+    <div class="grid">
+      <div class="card"><h3>Municipalities &amp; agencies</h3><p>Run an anonymised FRIA draft through Scenario alongside your current process, and keep the result.</p></div>
+      <div class="card"><h3>Advisers &amp; integrators</h3><p>Add a traceable "keep it current" layer to your AI Act assessment services.</p></div>
+      <div class="card"><h3>Investors &amp; acquirers</h3><p>Open core, a regulatory deadline and a clear wedge. Ask for the brief.</p></div>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/wikstrom-bjorn/scenario/issues/new?template=pilot-or-partnership.yml">Start a conversation</a>
+      <a class="btn ghost" href="https://github.com/wikstrom-bjorn/scenario/discussions/1">Research discussion</a>
+    </div>
+  </section>
+</div>
+<footer>
+  <div class="wrap row">
+    <span>Scenario · Base76 Research Lab · Skåne, Sweden</span>
+    <span>Not legal advice. Apache-2.0 · <a href="https://github.com/wikstrom-bjorn/scenario">Source</a></span>
+  </div>
+</footer>
+</body>
+</html>

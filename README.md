@@ -1,204 +1,159 @@
 <p align="center">
-  <img src="docs/assets/scenario-hero.svg" alt="Scenario — explore what could change" width="100%">
+  <img src="https://raw.githubusercontent.com/wikstrom-bjorn/scenario/main/docs/assets/scenario-hero.svg" alt="Scenario — explore what could change" width="100%">
+</p>
+
+<h3 align="center">Keep your AI impact assessment true after go-live.</h3>
+
+<p align="center">
+  When an assumption behind an AI system changes, Scenario shows which parts of your
+  EU AI Act fundamental rights impact assessment (FRIA) to revisit, and why.
 </p>
 
 <p align="center">
-  <strong>Make future consequences visible before they become surprises.</strong>
+  <a href="https://wikstrom-bjorn.github.io/scenario/demo/fria-after-change.html"><b>Live demo</b></a> ·
+  <a href="https://wikstrom-bjorn.github.io/scenario/">Website</a> ·
+  <a href="#try-it-in-one-minute">Try it</a> ·
+  <a href="https://github.com/wikstrom-bjorn/scenario/issues/new?template=pilot-or-partnership.yml">Pilot or partner with us</a>
 </p>
 
 <p align="center">
-  Scenario is a structured, traceable analysis harness for exploring what a project
-  could change for people, organisations and society.
-</p>
-
-<p align="center">
-  <a href="examples/citizen-triage-report.html">Open the example report</a> ·
-  <a href="https://github.com/wikstrom-bjorn/scenario/discussions/1">Join the research discussion</a> ·
-  <a href="#run-locally">Run locally</a>
+  <a href="https://github.com/wikstrom-bjorn/scenario/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/wikstrom-bjorn/scenario/actions/workflows/tests.yml/badge.svg"></a>
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-176b55">
+  <img alt="License Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-176b55">
 </p>
 
 ---
 
+## The problem
+
+Public bodies that deploy high-risk AI in the EU, for example to assess eligibility for
+public benefits, must carry out a fundamental rights impact assessment before first use
+([AI Act, Article 27](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)). They must also
+update it when any of its elements **has changed or is no longer up to date**.
+
+The assessment is written once. The assumptions behind it keep moving: staffing,
+applicant mix, the provider's model version, complaint volumes. Nobody gets a signal
+when the document quietly stops being true.
+
+**Why now:** the Digital Omnibus moved the Annex III high-risk obligations to
+**2 December 2027**, and the European Commission published a
+[draft FRIA template](https://digital-strategy.ec.europa.eu/en/news/commission-seeks-feedback-draft-template-fundamental-rights-impact-assessment-under-ai-act)
+in November 2026. The template standardises the record. Scenario keeps it current.
+
 ## What Scenario does
 
-Many project reviews ask whether a plan can succeed against its intended goals.
-Scenario asks what else may happen:
+1. **Model what the assessment rests on.** Assumptions, variables, consequences, risks,
+   response actions and IF/WHEN scenarios, in a plain TOML file your team owns.
+2. **Link each Article 27(1) element to that model.** Processes, period of use,
+   affected groups, risks of harm, human oversight, and measures if risks materialise.
+3. **Change an assumption and get the review list.** Scenario traces every reachable
+   dependency and marks each element as *current*, *review required* or *missing*,
+   with the path that explains why.
 
-- Which assumptions is the analysis built on?
-- Which people, services and organisations depend on them?
-- What changes **if** an assumption stops holding?
-- What should happen **when** a defined signal appears?
-- Which action is proportionate, accountable and reviewable?
+<p align="center">
+  <a href="https://wikstrom-bjorn.github.io/scenario/demo/fria-after-change.html">
+    <img src="https://raw.githubusercontent.com/wikstrom-bjorn/scenario/main/docs/assets/fria-currency-check.png" alt="FRIA currency check: 5 of 6 Article 27(1) elements need review after case officer review capacity changes" width="85%">
+  </a>
+  <br><sub>Fictional demo case: a municipality's intake-flagging system for financial assistance.</sub>
+</p>
 
-Scenario keeps the analytical state structured rather than hiding it inside a chat
-transcript. Models may propose interpretations, but Scenario validates state changes
-and preserves a human approval boundary.
+## Try it in one minute
 
-## A report a team can act on
-
-The [citizen-grievance triage example](examples/citizen-triage-report.html) produces:
-
-- a ranked impact map,
-- evidence with supporting and conflicting findings,
-- IF and WHEN scenarios,
-- observable triggers and response actions,
-- historical analogy with explicit uncertainty,
-- cross-domain bisociation candidates,
-- a proposed way forward.
-
-Numerical values rank impact and review priority. They are not probabilities or proof
-of causality.
-
-```mermaid
-flowchart LR
-    P[Project evidence] --> M[Structured model]
-    M --> B[Baseline]
-    B --> I[IF scenarios]
-    M --> W[WHEN triggers]
-    I --> R[Decision brief]
-    W --> R
-    R --> A[Human review and action]
-    A --> M
+```sh
+uvx --from git+https://github.com/wikstrom-bjorn/scenario scenario demo --open
 ```
 
-## What's verified
+or with pip:
 
-The current Python prototype includes:
+```sh
+pip install git+https://github.com/wikstrom-bjorn/scenario
+scenario demo --open
+```
 
-- immutable project, scenario and operation state;
-- dependency tracing, comparison and deterministic replay;
-- sourced evidence assessment and conflict visibility;
-- SQLite persistence and legacy-schema migration;
-- external updates and risk reassessment;
-- historical-event transfer scoring;
-- IF/WHEN scenarios, time horizons and response actions;
-- human-reviewed bisociation candidates;
-- self-contained HTML decision reports;
-- local Ollama and OpenAI-compatible API adapters;
-- a CLI and deterministic mock provider for testing.
+This writes a fictional case and three reports to `./scenario-demo/`: a decision brief,
+a FRIA baseline and a FRIA check after the case officers' review capacity no longer holds.
 
-What it does **not** yet claim:
+Run the check on your own model:
 
-- market or product-market-fit validation;
-- production readiness;
-- proof of real-world causal relationships;
-- autonomous or validated AI-generated decisions;
-- replacement of domain experts, governance or legal review.
+```sh
+scenario init my-system.toml          # commented template, starts as a draft
+# edit it, link a [fria] table, review every statement, then set review_status = "approved"
+scenario fria my-system.toml --changed a_review_capacity --output fria.html --json fria.json
+```
 
-## Run locally
+The demo file [`ekbacka_fria.toml`](backend/src/scenario_core/demo/ekbacka_fria.toml)
+shows the full format.
 
-Requires Python 3.11 or newer.
+## Why teams can trust the output
+
+- **Traceable, not a black box.** Deterministic dependency tracing, immutable states
+  and replayable history. Language models may propose changes; they never apply them.
+- **Human approval gate.** Drafts are refused until an accountable person marks the
+  model as reviewed. The marker records an acknowledgement, not proof.
+- **Local-first.** SQLite, plain files and optional local models through Ollama.
+  Citizen data never needs to leave your infrastructure.
+- **Honest by design.** Reachability is a prompt for human review, not proof of harm.
+  Scores rank priorities; they are not probabilities.
+
+## Beyond the FRIA
+
+The same core produces full decision briefs. See the
+[citizen-grievance triage example](https://wikstrom-bjorn.github.io/scenario/examples/citizen-triage-report.html),
+which contains:
+
+- ranked impact paths, with confidence kept separate from severity,
+- evidence quality and conflicting sources,
+- IF/WHEN scenarios with triggers and response actions,
+- historical analogies and cross-domain candidates, all marked for human review.
+
+```sh
+scenario report my-system.toml a_review_capacity --output brief.html
+scenario compare my-system.toml a_review_capacity --status challenged --output comparison.html
+scenario ask context.json "What should the team decide next?" --provider ollama --model qwen3
+```
+
+`ask` can optionally fetch the European Commission's AI Act overview (`--eu-ai-act`) and
+records its URL, retrieval time and hash. It is a sourced prompt mode, not legal advice.
+OpenAI-compatible endpoints are supported with `--provider api --base-url URL`.
+
+## Where it stands
+
+| | |
+|---|---|
+| **Working** | Modelling, dependency tracing, evidence and scenario layers, decision briefs, the Article 27 currency check, CLI, 95 automated tests |
+| **Shown publicly** | An [external-issue pilot](examples/aia_issue_1124/README.md) on the Government of Canada's Algorithmic Impact Assessment tool, including a finding that disproved our own hypothesis |
+| **Not yet** | A pilot with a public body, production deployment, any legal or compliance certification |
+
+Scenario does not classify whether your system is high-risk, does not replace legal
+review and does not fill in the Commission's official template for you.
+
+## Work with us
+
+Scenario is built by **Base76 Research Lab** in Skåne, Sweden. We are looking for:
+
+- **public-sector teams** preparing a FRIA who want to test Scenario on a bounded,
+  anonymised case before December 2027;
+- **advisers and integrators** who want a traceable "keep it current" layer in their
+  AI Act services;
+- **investors and acquirers** interested in the wedge.
+
+[Start a conversation](https://github.com/wikstrom-bjorn/scenario/issues/new?template=pilot-or-partnership.yml)
+or join the [research discussion](https://github.com/wikstrom-bjorn/scenario/discussions/1).
+
+## Develop
 
 ```sh
 python3 -m pip install -e .
 python3 -m unittest discover -s backend/tests -v
-python3 examples/citizen_triage_demo.py
 ```
 
-A small, local, **human-reviewed** project workflow is also available:
-
-```sh
-scenario init my-project.toml
-# Edit the project definition; verify its assumptions, links and sources.
-# Only then set [project] review_status = "approved".
-scenario validate my-project.toml
-scenario report my-project.toml example_assumption --output baseline.html
-scenario compare my-project.toml example_assumption --status challenged --output comparison.html
-```
-
-Replace `example_assumption` with an assumption ID in your own model. `init` and
-report generation refuse to overwrite existing files; choose a fresh output path.
-Drafts are rejected by `validate`, `report` and `compare` until the review marker
-is explicitly changed. The marker records an
-acknowledgement, **not** evidence that the assertions are true or a compliance
-certification. `compare` shows the changed assumption and structurally reachable
-paths; it does not recalculate a forecast for the alternative. Never publish
-confidential project definitions or personally identifying data.
-
-Open `examples/citizen-triage-report.html` in a browser.
-
-Ask a local Ollama model about a serialized report context:
-
-```sh
-scenario ask report-context.json "What should the team decide next?" \
-  --provider ollama --model qwen3
-```
-
-Opt into a sourced **EU AI Act perspective** when asking about a report:
-
-```sh
-scenario ask report-context.json "Which EU AI Act questions need review?" \
-  --provider ollama --model qwen3 --eu-ai-act
-```
-
-With `--eu-ai-act`, Scenario fetches the [European Commission policy overview](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)
-before the model call, includes its extracted main text and URL in the request,
-and returns retrieval time and content hash in `source_context`. If it cannot
-fetch usable HTML, it stops instead of pretending the source was read. Without
-the switch, no page is fetched. The same opt-in is available to integrations via
-`ScenarioHarness.ask_report(..., eu_ai_act=True)` and
-`propose_project_draft(..., eu_ai_act=True)` and
-`propose_external_update(..., eu_ai_act=True)`. This is a prompt-and-source mode,
-**not** a legal compliance assessment: the overview is not the full regulation,
-and model citations and interpretations still require human verification. The
-`mock` provider only demonstrates wiring; it does not analyze the policy.
-
-The default Ollama endpoint is `http://127.0.0.1:11434/v1`. An OpenAI-compatible
-endpoint can be selected with `--provider api --base-url URL`. Credentials come from
-`SCENARIO_API_KEY` unless another environment variable is selected.
-
-## Architecture
-
-```text
-Interfaces
-  CLI · HTML report · future web/API
-
-Scenario harness
-  model routing · structured operations · validation · human approval
-
-Analytical core
-  entities · dependencies · evidence · scenarios · history · actions
-
-Providers
-  deterministic mock · local Ollama · OpenAI-compatible APIs
-```
-
-The provider layer returns proposals. Scenario remains responsible for validation,
-versions, persistence and approval.
-
-## Project status
-
-Scenario is an active research prototype. The strongest current target is
-public-sector teams assessing AI-supported decisions, but the user segment and
-market need remain hypotheses.
-
-See the [current roadmap](docs/roadmap.md) and
-[market validation guide](docs/market-validation.md). Archived sprint and funding
-notes are in [docs/archive/](docs/archive/).
-
-## External-issue pilot
-
-The [AIA #1124 pilot](examples/aia_issue_1124/README.md) records a bounded
-comparison of an ordinary review and a Scenario-assisted review, plus a manual
-web-UI check and [feedback to the upstream maintainers](https://github.com/canada-ca/aia-eia-js/issues/1124#issuecomment-7554029441).
-It does **not** show that Scenario gives better feedback than ordinary review.
-The model remains an unreviewed exploratory draft, not an approved report.
-
-## Contribute
-
-The highest-value contributions are:
-
-- an anonymised workflow or project for evaluation;
-- a comparison with an existing risk, foresight or governance tool;
-- domain expertise about consequences and affected groups;
-- a historical event with verifiable evidence;
-- a reproducible code issue or focused test.
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md). Use GitHub Discussions for general research.
-Do not publish confidential data, personal information or security-sensitive material.
+Architecture: interfaces (CLI, HTML reports) → harness (routing, validation, human
+approval) → analytical core (entities, dependencies, evidence, scenarios, FRIA) →
+providers (deterministic mock, Ollama, OpenAI-compatible). See
+[CONTRIBUTING.md](CONTRIBUTING.md), the [roadmap](docs/roadmap.md) and the
+[technical architecture](docs/technical-architecture.md).
 
 ## License
 
-Source code and documentation are licensed under
-[Apache-2.0](LICENSE). The license does not grant rights to the Scenario name or
-branding.
+Apache-2.0. See [LICENSE](LICENSE). The license does not grant rights to the Scenario
+name or branding.

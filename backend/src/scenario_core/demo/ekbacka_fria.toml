@@ -1,0 +1,303 @@
+# FICTIONAL DEMONSTRATION CASE.
+# "Ekbacka municipality" and its system do not exist. Every figure below is
+# invented for illustration. Use this file as a template, not as evidence.
+#
+# A municipal social services unit plans to use a provider's AI system that
+# flags applications for financial assistance for extra verification before a
+# case officer decides. Systems that evaluate eligibility for public assistance
+# benefits are listed as high-risk in Annex III of the AI Act, and public bodies
+# that deploy them must carry out a fundamental rights impact assessment
+# (Article 27). The [fria] table at the end links each Article 27(1) element to
+# the model, so a changed assumption shows which parts of the FRIA to revisit.
+
+[project]
+project_id = "ekbacka-financial-assistance-triage"
+state_id = "ekbacka-fat-v1"
+version = 1
+# Approved as an illustrative model by the Scenario maintainers. A real FRIA
+# must be reviewed by the deployer's own accountable officers.
+review_status = "approved"
+
+[[assumptions]]
+id = "a_case_mix_stable"
+statement = "The applicant population resembles the historical cases the provider trained and validated the model on."
+
+[[assumptions]]
+id = "a_review_capacity"
+statement = "Case officers can review every flagged application properly before a decision (at most 25 flagged cases per officer per week)."
+
+[[assumptions]]
+id = "a_model_version_fixed"
+statement = "The provider's model version and thresholds stay as documented in the instructions for use."
+
+[[assumptions]]
+id = "a_appeal_route_known"
+statement = "Applicants are told in plain language that a person decides every case and how to request reassessment."
+
+[[variables]]
+id = "v_flag_rate"
+name = "Share of applications flagged for extra verification"
+value = "12 %"
+
+[[variables]]
+id = "v_review_minutes"
+name = "Officer review time per flagged case"
+value = "35 minutes"
+
+[[variables]]
+id = "v_language_share"
+name = "Applicants needing an interpreter or plain-language support"
+value = "18 %"
+
+[[consequences]]
+id = "c_rubber_stamping"
+description = "Officers confirm flags without an independent assessment (automation bias)."
+
+[[consequences]]
+id = "c_unequal_burden"
+description = "Flags fall disproportionately on applicants with limited Swedish or irregular income histories."
+
+[[consequences]]
+id = "c_wrongful_delay"
+description = "Eligible applicants receive delayed or reduced financial assistance."
+
+[[consequences]]
+id = "c_complaint_backlog"
+description = "Complaints and reassessment requests exceed the unit's handling capacity."
+
+[[consequences]]
+id = "c_trust_erosion"
+description = "Residents lose trust in the municipality's social services."
+
+[[dependencies]]
+id = "d_mix_flag_rate"
+source_id = "a_case_mix_stable"
+target_id = "v_flag_rate"
+rationale = "If the applicant mix moves away from the training data, the share of flagged cases can shift."
+direction = "conditional"
+claim_basis = "expert_assessed"
+severity = 0.6
+
+[[dependencies]]
+id = "d_mix_unequal"
+source_id = "a_case_mix_stable"
+target_id = "c_unequal_burden"
+rationale = "Groups that are rare in the training data are more likely to be misclassified."
+direction = "conditional"
+claim_basis = "hypothetical"
+severity = 0.8
+
+[[dependencies]]
+id = "d_version_flag_rate"
+source_id = "a_model_version_fixed"
+target_id = "v_flag_rate"
+rationale = "A new model version or threshold changes which applications are flagged."
+direction = "conditional"
+claim_basis = "expert_assessed"
+severity = 0.6
+
+[[dependencies]]
+id = "d_capacity_minutes"
+source_id = "a_review_capacity"
+target_id = "v_review_minutes"
+rationale = "Fewer officer hours per flag leave less time for each review."
+direction = "increases"
+claim_basis = "expert_assessed"
+severity = 0.5
+
+[[dependencies]]
+id = "d_flags_stamping"
+source_id = "v_flag_rate"
+target_id = "c_rubber_stamping"
+rationale = "More flags per officer increase pressure to accept the system's suggestion."
+direction = "increases"
+claim_basis = "hypothetical"
+severity = 0.7
+
+[[dependencies]]
+id = "d_minutes_stamping"
+source_id = "v_review_minutes"
+target_id = "c_rubber_stamping"
+rationale = "Shorter reviews make independent assessment less likely."
+direction = "decreases"
+claim_basis = "hypothetical"
+severity = 0.7
+
+[[dependencies]]
+id = "d_language_unequal"
+source_id = "v_language_share"
+target_id = "c_unequal_burden"
+rationale = "Applicants who need language support are harder to verify quickly and may be flagged more often."
+direction = "increases"
+claim_basis = "hypothetical"
+severity = 0.7
+
+[[dependencies]]
+id = "d_stamping_delay"
+source_id = "c_rubber_stamping"
+target_id = "c_wrongful_delay"
+rationale = "Unchecked false flags delay or reduce assistance to eligible applicants."
+direction = "increases"
+claim_basis = "hypothetical"
+severity = 0.9
+
+[[dependencies]]
+id = "d_unequal_delay"
+source_id = "c_unequal_burden"
+target_id = "c_wrongful_delay"
+rationale = "Disproportionate flags concentrate delays on the affected groups."
+direction = "increases"
+claim_basis = "hypothetical"
+severity = 0.8
+
+[[dependencies]]
+id = "d_delay_complaints"
+source_id = "c_wrongful_delay"
+target_id = "c_complaint_backlog"
+rationale = "Delayed or reduced decisions lead to more reassessment requests and complaints."
+direction = "increases"
+claim_basis = "expert_assessed"
+severity = 0.5
+
+[[dependencies]]
+id = "d_appeal_complaints"
+source_id = "a_appeal_route_known"
+target_id = "c_complaint_backlog"
+rationale = "A known reassessment route channels disagreement into reviewable requests instead of escalation."
+direction = "conditional"
+claim_basis = "hypothetical"
+severity = 0.4
+
+[[dependencies]]
+id = "d_backlog_trust"
+source_id = "c_complaint_backlog"
+target_id = "c_trust_erosion"
+rationale = "Slow handling of complaints signals that the municipality cannot correct its own errors."
+direction = "increases"
+claim_basis = "hypothetical"
+severity = 0.6
+
+[[risk_assessments]]
+id = "r_wrongful_delay"
+description = "Eligible households receive assistance late or not at all because of erroneous flags."
+related_entity_ids = ["c_wrongful_delay"]
+affected_groups = ["Applicants for financial assistance", "Children in applicant households"]
+status = "needs_review"
+
+[[risk_assessments]]
+id = "r_discrimination"
+description = "Indirect discrimination against groups that are underrepresented in the training data."
+related_entity_ids = ["c_unequal_burden"]
+affected_groups = ["Applicants with limited Swedish", "Applicants with irregular income histories"]
+status = "needs_review"
+
+[[risk_assessments]]
+id = "r_oversight_failure"
+description = "Human oversight exists on paper but not in practice."
+related_entity_ids = ["c_rubber_stamping"]
+affected_groups = ["Case officers", "Applicants for financial assistance"]
+status = "mitigated"
+mitigation = "Monthly blind re-review of 5 % of flagged cases."
+
+[[response_actions]]
+id = "act_blind_audit"
+description = "Blind re-review of a 5 % sample of flagged cases each month."
+responsible_role = "Unit manager, social services"
+trigger = "Every month"
+related_entity_ids = ["c_rubber_stamping"]
+indicator = "Share of flags overturned on re-review"
+horizon = "immediate"
+
+[[response_actions]]
+id = "act_pause_rule"
+description = "Pause automated flagging and return to manual triage."
+responsible_role = "Head of social services"
+trigger = "Flag rate deviates more than 5 percentage points from the documented baseline for two consecutive weeks"
+related_entity_ids = ["v_flag_rate", "c_wrongful_delay"]
+indicator = "Weekly flag rate"
+horizon = "immediate"
+
+[[response_actions]]
+id = "act_language_support"
+description = "Offer an interpreter and a plain-language reassessment route."
+responsible_role = "Customer service lead"
+trigger = "Share of applicants needing language support exceeds 20 %"
+related_entity_ids = ["c_unequal_burden", "v_language_share"]
+indicator = "Flag rate by language-support need"
+horizon = "six_months"
+
+[[response_actions]]
+id = "act_complaints"
+description = "Dedicated reassessment queue with a 10-working-day target."
+responsible_role = "Legal and complaints officer"
+trigger = "More than 40 open reassessment requests"
+related_entity_ids = ["c_complaint_backlog"]
+indicator = "Median days to reassessment"
+horizon = "six_months"
+
+[[future_scenarios]]
+id = "fs_new_model"
+title = "The provider ships a new model version"
+kind = "when"
+trigger = "Provider release note or changed instructions for use"
+premise = "The provider updates the model and its thresholds."
+expected_effect = "The flag rate and error profile shift without any change by the municipality."
+horizon = "one_year"
+related_entity_ids = ["a_model_version_fixed", "v_flag_rate"]
+action_ids = ["act_pause_rule"]
+
+[[future_scenarios]]
+id = "fs_staff_cut"
+title = "Case officer staffing falls by 20 %"
+kind = "if"
+premise = "Budget cuts reduce case officer capacity."
+expected_effect = "Review time per flag falls and automation bias rises."
+horizon = "one_year"
+related_entity_ids = ["a_review_capacity", "c_rubber_stamping"]
+action_ids = ["act_blind_audit"]
+
+[[future_scenarios]]
+id = "fs_new_arrivals"
+title = "Rapid increase in newly arrived applicants"
+kind = "if"
+premise = "A larger share of applicants arrived recently and need language support."
+expected_effect = "The case mix moves away from the training data and flags concentrate on new arrivals."
+horizon = "six_months"
+related_entity_ids = ["a_case_mix_stable", "v_language_share", "c_unequal_burden"]
+action_ids = ["act_language_support"]
+
+[fria]
+system_name = "Intake flagging support for financial assistance (fictional)"
+deployer = "Ekbacka municipality, social services (fictional)"
+intended_purpose = "Flag new applications for additional verification before a case officer decides. The system never makes or proposes the decision itself."
+assessed_on = 2026-12-10
+
+[[fria.elements]]
+element = "a"
+statement = "Used at intake in the financial assistance unit. Flags go to a case officer, who verifies and decides."
+based_on = ["a_review_capacity", "v_flag_rate"]
+
+[[fria.elements]]
+element = "b"
+statement = "Runs on every new application, about 300 a month, for an initial period of 24 months."
+based_on = ["v_flag_rate"]
+
+[[fria.elements]]
+element = "c"
+statement = "Applicants and their households, including children; applicants with limited Swedish or irregular income; case officers."
+based_on = ["r_wrongful_delay", "r_discrimination", "v_language_share"]
+
+[[fria.elements]]
+element = "d"
+statement = "Delayed or reduced assistance because of erroneous flags; indirect discrimination against groups underrepresented in training data."
+based_on = ["r_wrongful_delay", "r_discrimination", "a_case_mix_stable"]
+
+[[fria.elements]]
+element = "e"
+statement = "A case officer reviews every flag before any decision. A monthly blind re-review of 5 % of flagged cases checks that the review is real."
+based_on = ["a_review_capacity", "r_oversight_failure", "act_blind_audit"]
+
+[[fria.elements]]
+element = "f"
+statement = "Pause rule on flag-rate drift, dedicated reassessment queue, plain-language appeal information and escalation to the social welfare committee."
+based_on = ["act_pause_rule", "act_complaints", "a_appeal_route_known"]

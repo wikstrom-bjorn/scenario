@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use Scenario in research, please cite it as below."
+title: "Scenario: traceable consequence analysis and FRIA currency checks"
+type: software
+authors:
+  - family-names: "Wikström"
+    given-names: "Björn"
+    affiliation: "Base76 Research Lab"
+version: 0.3.0
+date-released: 2026-12-10
+license: Apache-2.0
+repository-code: "https://github.com/wikstrom-bjorn/scenario"
+url: "https://wikstrom-bjorn.github.io/scenario/"
+keywords:
+  - AI Act
+  - fundamental rights impact assessment
+  - impact assessment
+  - scenario analysis
+  - AI governance
