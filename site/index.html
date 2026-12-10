@@ -7,66 +7,7 @@
 <meta name="description" content="Scenario traces what a changed assumption affects and shows which parts of an EU AI Act Article 27 fundamental rights impact assessment to revisit, with the reasoning path. Open source, local-first.">
 <meta property="og:title" content="Scenario — keep your AI impact assessment true after go-live">
 <meta property="og:description" content="When an assumption behind an AI system changes, see which Article 27 FRIA elements need review, and why.">
-<style>
-  :root {
-    --ink:#14201b; --muted:#56655d; --paper:#f5f2ea; --panel:#fffdf8; --line:#d3d9d4;
-    --accent:#176b55; --accent-ink:#ffffff; --warn:#9c5b19; --warn-bg:#f6ead9; --ok-bg:#e3efe9;
-    --code:#0f1a16; --code-ink:#d8efe5;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --ink:#e7eee9; --muted:#9db0a6; --paper:#0f1613; --panel:#16201b; --line:#2a3832;
-      --accent:#56c9a4; --accent-ink:#06261c; --warn:#e3a25c; --warn-bg:#33261a; --ok-bg:#183128;
-      --code:#08100d; --code-ink:#c9eadb; color-scheme: dark; }
-  }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--paper); color:var(--ink);
-    font:17px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-  a { color:var(--accent); }
-  .wrap { max-width:1060px; margin:0 auto; padding-inline:clamp(16px,4vw,32px); }
-  nav { display:flex; justify-content:space-between; align-items:center; padding-block:20px; gap:16px; flex-wrap:wrap; }
-  .brand { font-weight:800; letter-spacing:.14em; text-decoration:none; color:var(--ink); }
-  .brand small { font-weight:500; letter-spacing:0; color:var(--muted); margin-left:8px; }
-  nav .links { display:flex; gap:20px; flex-wrap:wrap; font-size:.95rem; }
-  nav .links a { color:var(--muted); text-decoration:none; }
-  nav .links a:hover { color:var(--ink); }
-  .hero { padding-block:clamp(40px,8vw,96px) 48px; }
-  .eyebrow { color:var(--accent); font-weight:700; font-size:.9rem; letter-spacing:.08em; text-transform:uppercase; }
-  h1 { font-size:clamp(2.2rem,6vw,4.1rem); line-height:1.04; margin:12px 0 20px; letter-spacing:-.02em; max-width:18ch; }
-  .lede { font-size:clamp(1.1rem,2.2vw,1.3rem); color:var(--muted); max-width:58ch; }
-  .cta { display:flex; gap:12px; flex-wrap:wrap; margin-top:28px; }
-  .btn { display:inline-block; padding:12px 20px; border-radius:10px; font-weight:700; text-decoration:none; border:2px solid var(--accent); }
-  .btn.primary { background:var(--accent); color:var(--accent-ink); }
-  .btn.ghost { color:var(--accent); }
-  pre { background:var(--code); color:var(--code-ink); padding:16px 18px; border-radius:10px; overflow-x:auto;
-    font:14.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; margin:20px 0 0; }
-  .diagram { margin-top:48px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px; overflow-x:auto; }
-  .diagram svg { display:block; width:100%; min-width:640px; height:auto; }
-  .diagram text { font:600 13px ui-sans-serif, system-ui, sans-serif; fill:var(--ink); }
-  .diagram .sub { font-weight:400; fill:var(--muted); font-size:12px; }
-  .diagram .box { fill:var(--paper); stroke:var(--line); stroke-width:1.5; }
-  .diagram .changed { fill:var(--warn-bg); stroke:var(--warn); }
-  .diagram .review { fill:var(--warn-bg); stroke:var(--warn); }
-  .diagram .current { fill:var(--ok-bg); stroke:var(--accent); }
-  .diagram .edge { stroke:var(--muted); stroke-width:1.6; fill:none; marker-end:url(#arrow); }
-  .diagram .arrowhead { fill:var(--muted); }
-  section { padding-block:56px; border-top:1px solid var(--line); }
-  h2 { font-size:clamp(1.6rem,3.4vw,2.3rem); line-height:1.15; margin:0 0 16px; letter-spacing:-.01em; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:18px; margin-top:28px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px 22px; }
-  .card h3 { margin:0 0 8px; font-size:1.1rem; }
-  .card p { margin:0; color:var(--muted); }
-  .num { font-size:2rem; font-weight:800; color:var(--accent); line-height:1; display:block; margin-bottom:8px; }
-  .steps { counter-reset:step; display:grid; gap:14px; margin-top:24px; padding:0; list-style:none; }
-  .steps li { counter-increment:step; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px 16px 64px; position:relative; }
-  .steps li::before { content:counter(step); position:absolute; left:18px; top:14px; width:32px; height:32px; border-radius:50%;
-    background:var(--accent); color:var(--accent-ink); font-weight:800; display:grid; place-items:center; }
-  .honest { background:var(--panel); border:1px solid var(--line); border-left:6px solid var(--warn); border-radius:12px; padding:18px 22px; }
-  .honest ul { margin:8px 0 0; padding-left:20px; }
-  .src { font-size:.85rem; color:var(--muted); }
-  .contact { margin-top:20px; overflow-wrap:anywhere; }
-  footer { padding-block:40px 64px; border-top:1px solid var(--line); color:var(--muted); font-size:.95rem; }
-  footer .row { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="wrap">
@@ -76,6 +17,7 @@
       <a href="#why-now">Why now</a>
       <a href="#how">How it works</a>
       <a href="#partners">Pilots &amp; partners</a>
+      <a href="pilot.html">Pilot offer</a>
       <a href="https://github.com/wikstrom-bjorn/scenario">GitHub</a>
     </div>
   </nav>
@@ -187,7 +129,7 @@
     <p class="lede">We are looking for one or two public-sector teams preparing a FRIA, and for
       partners who advise them, to test Scenario on a real, bounded case before December 2027.</p>
     <div class="grid">
-      <div class="card"><h3>Municipalities &amp; agencies</h3><p>Run an anonymised FRIA draft through Scenario alongside your current process, and keep the result.</p></div>
+      <div class="card"><h3>Municipalities &amp; agencies</h3><p>Run an anonymised FRIA draft through Scenario alongside your current process, and keep the result. <a href="pilot.html">See the pilot offer</a> (<a href="pilot-sv.html">på svenska</a>)</p></div>
       <div class="card"><h3>Advisers &amp; integrators</h3><p>Add a traceable "keep it current" layer to your AI Act assessment services.</p></div>
       <div class="card"><h3>Investors &amp; acquirers</h3><p>EUPL-licensed open core with commercial licensing, a regulatory deadline and a clear wedge. Ask for the brief.</p></div>
     </div>
