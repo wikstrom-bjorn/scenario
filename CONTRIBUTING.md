@@ -52,5 +52,16 @@ Keep the change narrow and explain:
 - how it was verified;
 - what evidence or assumptions remain uncertain.
 
-Contributions are offered under the repository's
-[Apache-2.0 license](LICENSE).
+## Licensing of contributions
+
+Scenario is licensed under the [EUPL-1.2](LICENSE) and is also offered under separate
+commercial licences (see [LICENSING.md](LICENSING.md)). To keep that possible, every
+contribution must come with a contributor licence agreement:
+
+> By submitting a contribution, I confirm that I have the right to do so, and I grant
+> Björn Wikström a perpetual, worldwide, non-exclusive, royalty-free, irrevocable licence
+> to use, modify and relicense the contribution, including under licences other than the
+> EUPL. My contribution remains available to everyone under the EUPL-1.2.
+
+State in your pull request: "I agree to the contributor licence agreement in
+CONTRIBUTING.md." Pull requests without that statement cannot be merged.

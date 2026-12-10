@@ -6,9 +6,9 @@ authors:
   - family-names: "Wikström"
     given-names: "Björn"
     affiliation: "Base76 Research Lab"
-version: 0.3.0
+version: 0.4.0
 date-released: 2026-12-10
-license: Apache-2.0
+license: EUPL-1.2
 repository-code: "https://github.com/wikstrom-bjorn/scenario"
 url: "https://wikstrom-bjorn.github.io/scenario/"
 keywords:

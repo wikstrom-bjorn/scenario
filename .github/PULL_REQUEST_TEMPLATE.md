@@ -18,3 +18,4 @@ What changed, and why?
 - [ ] Tests cover the changed behaviour.
 - [ ] No confidential data, credentials or generated reports are included.
 - [ ] Claims, evidence and uncertainty remain distinguishable.
+- [ ] I agree to the contributor licence agreement in CONTRIBUTING.md.
