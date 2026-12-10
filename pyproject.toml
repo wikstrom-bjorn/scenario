@@ -3,17 +3,35 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "scenario"
-version = "0.2.0a1"
-description = "Deterministic core prototype for scenario and counterfactual analysis"
+name = "scenario-harness"
+version = "0.3.0"
+description = "Keep AI impact assessments current: trace what a changed assumption affects, including EU AI Act Article 27 FRIA elements."
+readme = "README.md"
 requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [{ name = "Björn Wikström", email = "bjorn@bjornwikstrom.com" }]
+keywords = ["ai-act", "fria", "impact-assessment", "ai-governance", "scenario-planning", "risk"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Legal Industry",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
     "sqlalchemy>=2.0",
     "tomli-w>=1.0",
 ]
+
+[project.urls]
+Homepage = "https://wikstrom-bjorn.github.io/scenario/"
+Repository = "https://github.com/wikstrom-bjorn/scenario"
 
 [project.scripts]
 scenario = "scenario_core.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["backend/src"]
+
+[tool.setuptools.package-data]
+scenario_core = ["demo/*.toml"]

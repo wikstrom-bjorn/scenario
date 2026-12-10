@@ -29,6 +29,7 @@ from typing import Any
 
 import tomli_w
 
+from .fria import FriaElement, FriaRecord, validate_fria_references
 from .models import (
     ApprovalStatus,
     Assumption,
@@ -146,6 +147,7 @@ def load_project_from_toml(path: str | Path) -> ProjectModelState:
         "project", "assumptions", "variables", "consequences", "dependencies",
         "evidence_sources", "change_signals", "response_actions", "future_scenarios",
         "historical_events", "bisociations", "risk_assessments", "external_updates",
+        "fria",
     }
     unknown_sections = set(data) - allowed_sections
     if unknown_sections:
@@ -168,7 +170,7 @@ def load_project_from_toml(path: str | Path) -> ProjectModelState:
         raise ProjectLoadError(
             f"{path}: [project] review_status must be 'approved' after human review."
         )
-    for section in allowed_sections - {"project"}:
+    for section in allowed_sections - {"project", "fria"}:
         entries = data.get(section, [])
         if not isinstance(entries, list) or not all(isinstance(item, dict) for item in entries):
             raise ProjectLoadError(f"{path}: {section} must be an array of tables.")
@@ -295,6 +297,45 @@ def load_project_from_toml(path: str | Path) -> ProjectModelState:
         )
     except (TypeError, ValueError) as error:
         raise ProjectLoadError(f"{path}: {error}") from error
+
+
+def load_fria_from_toml(path: str | Path) -> tuple[ProjectModelState, FriaRecord]:
+    """Loads a reviewed project and its [fria] table, checking every reference."""
+    project = load_project_from_toml(path)
+    path = Path(path)
+    with path.open("rb") as handle:
+        data = tomllib.load(handle)
+    fria = data.get("fria")
+    if not isinstance(fria, dict):
+        raise ProjectLoadError(f"{path}: a [fria] table is required for this command.")
+    unknown = set(fria) - {"system_name", "deployer", "intended_purpose", "assessed_on", "elements"}
+    if unknown:
+        raise ProjectLoadError(f"{path}: unknown [fria] fields: {', '.join(sorted(unknown))}.")
+    entries = fria.get("elements", [])
+    if not isinstance(entries, list) or not all(isinstance(item, dict) for item in entries):
+        raise ProjectLoadError(f"{path}: [[fria.elements]] must be an array of tables.")
+    assessed_on = fria.get("assessed_on")
+    if isinstance(assessed_on, datetime):
+        assessed_on = assessed_on.date()
+    try:
+        record = FriaRecord(
+            system_name=str(fria.get("system_name", "")),
+            deployer=str(fria.get("deployer", "")),
+            intended_purpose=str(fria.get("intended_purpose", "")),
+            assessed_on=assessed_on,
+            elements=tuple(
+                FriaElement(
+                    element=str(item.get("element", "")),
+                    statement=str(item.get("statement", "")),
+                    based_on=_as_tuple(item.get("based_on"), field_name="fria.elements.based_on"),
+                )
+                for item in entries
+            ),
+        )
+        validate_fria_references(project, record)
+    except (TypeError, ValueError) as error:
+        raise ProjectLoadError(f"{path}: {error}") from error
+    return project, record
 
 
 def _toml_safe(value: Any) -> Any:

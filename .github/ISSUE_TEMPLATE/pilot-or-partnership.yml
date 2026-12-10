@@ -1,0 +1,39 @@
+name: Pilot or partnership inquiry
+description: Explore a pilot, an advisory partnership or an investment conversation.
+title: "[Pilot/partner] "
+labels: ["pilot-or-partner"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for your interest. This issue is **public**: do not include confidential
+        project details, personal data about others or security-sensitive information.
+        Share only what you need to start a conversation; we can continue privately.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What are you interested in?
+      options:
+        - Pilot with a public-sector team
+        - Advisory or integration partnership
+        - Investment or acquisition conversation
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: organisation
+    attributes:
+      label: Organisation type (optional)
+      placeholder: e.g. municipality, agency, law firm, consultancy, fund
+  - type: textarea
+    id: context
+    attributes:
+      label: Short context
+      description: What are you working on, and what would a good first step look like?
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Preferred way to continue privately (optional)
+      description: For example a LinkedIn profile. Avoid posting phone numbers.

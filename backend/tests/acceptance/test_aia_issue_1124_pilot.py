@@ -7,7 +7,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-
 CASE = Path(__file__).resolve().parents[3] / "examples" / "aia_issue_1124"
 
 

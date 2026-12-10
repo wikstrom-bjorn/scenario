@@ -1,3 +1,12 @@
+from .fria import (
+    ARTICLE_27_ELEMENTS,
+    FriaCurrencyReport,
+    FriaElement,
+    FriaRecord,
+    assess_fria_currency,
+    fria_report_to_dict,
+    render_fria_report,
+)
 from .harness import (
     DRAFT_SYSTEM_PROMPT,
     REPORT_SYSTEM_PROMPT,
@@ -13,6 +22,7 @@ from .harness import (
 )
 from .loader import (
     ProjectLoadError,
+    load_fria_from_toml,
     load_project_from_toml,
     write_project_template,
 )
@@ -84,6 +94,7 @@ from .providers import (
 from .reporting import render_decision_report, write_decision_report
 
 __all__ = [
+    "ARTICLE_27_ELEMENTS",
     "DEFAULT_SCORING_WEIGHTS",
     "DRAFT_SYSTEM_PROMPT",
     "REPORT_SYSTEM_PROMPT",
@@ -105,6 +116,9 @@ __all__ = [
     "ExternalUpdate",
     "ExternalUpdateImpact",
     "ExternalUpdateResult",
+    "FriaCurrencyReport",
+    "FriaElement",
+    "FriaRecord",
     "FutureScenario",
     "HistoricalEvent",
     "HistoricalTransferAssessment",
@@ -137,12 +151,15 @@ __all__ = [
     "apply_counterfactual",
     "assess_bisociation",
     "assess_evidence",
+    "assess_fria_currency",
     "assess_historical_transfer",
     "assess_scenario_priority_sensitivity",
     "build_decision_brief",
     "challenge_assumption",
     "compare_scenarios",
     "create_baseline_scenario",
+    "fria_report_to_dict",
+    "load_fria_from_toml",
     "load_project_from_toml",
     "modify_variable",
     "prioritize_future_scenarios",
@@ -151,6 +168,7 @@ __all__ = [
     "rank_impact_paths",
     "record_external_update",
     "render_decision_report",
+    "render_fria_report",
     "replay_operation_chain",
     "review_risk_assessment",
     "trace_impacts",
