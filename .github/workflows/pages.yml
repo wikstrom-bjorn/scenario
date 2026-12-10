@@ -27,7 +27,7 @@ jobs:
       - name: Build site with freshly generated demo reports
         run: |
           mkdir -p _site/examples
-          cp site/index.html _site/
+          cp site/*.html site/*.css _site/
           scenario demo --output-dir _site/demo
           cp examples/citizen-triage-report.html _site/examples/
       - uses: actions/upload-pages-artifact@v5
