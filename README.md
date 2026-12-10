@@ -20,7 +20,7 @@
   <a href="https://github.com/wikstrom-bjorn/scenario/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/wikstrom-bjorn/scenario/actions/workflows/tests.yml/badge.svg"></a>
   <a href="https://pypi.org/project/scenario-harness/"><img alt="PyPI" src="https://img.shields.io/pypi/v/scenario-harness"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-176b55">
-  <img alt="License Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-176b55">
+  <a href="https://github.com/wikstrom-bjorn/scenario/blob/main/LICENSING.md"><img alt="License EUPL-1.2" src="https://img.shields.io/badge/license-EUPL--1.2-176b55"></a>
 </p>
 
 ---
@@ -160,5 +160,14 @@ providers (deterministic mock, Ollama, OpenAI-compatible). See
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE). The license does not grant rights to the Scenario
-name or branding.
+From version 0.4.0, Scenario is licensed under the
+[European Union Public Licence v1.2 (EUPL-1.2)](https://github.com/wikstrom-bjorn/scenario/blob/main/LICENSE), the European Commission's
+open-source licence. Running it inside your own organisation is unrestricted. If you
+distribute a modified version or offer it as an online service, you share your changes
+under the same terms.
+
+**Commercial licences** are available for organisations that want to embed Scenario in a
+proprietary product or service without those obligations: contact
+[bjorn@bjornwikstrom.com](mailto:bjorn@bjornwikstrom.com). Versions up to and including
+0.3.0 remain available under Apache-2.0. See [LICENSING.md](https://github.com/wikstrom-bjorn/scenario/blob/main/LICENSING.md). The licence
+does not grant rights to the Scenario or Base76 names or branding.
