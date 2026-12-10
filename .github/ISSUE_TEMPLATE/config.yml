@@ -1,5 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Use cases, research, pilots, or funding
+  - name: Private inquiry by email (pilots, partnerships, investment)
+    url: mailto:bjorn@bjornwikstrom.com
+    about: Contact Björn Wikström directly. Do not send confidential material in a first message.
+  - name: Björn Wikström on LinkedIn
+    url: https://www.linkedin.com/in/wikstrombjorn/
+    about: Connect or send a message.
+  - name: Use cases, research and open questions
     url: https://github.com/wikstrom-bjorn/scenario/discussions
-    about: Share non-confidential workflows, collaboration ideas, or funding interest.
+    about: Share non-confidential workflows and collaboration ideas in public.

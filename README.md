@@ -138,8 +138,12 @@ Scenario is built by **Base76 Research Lab** in Skåne, Sweden. We are looking f
   AI Act services;
 - **investors and acquirers** interested in the wedge.
 
-[Start a conversation](https://github.com/wikstrom-bjorn/scenario/issues/new?template=pilot-or-partnership.yml)
+**Contact:** Björn Wikström, founder — [bjorn@bjornwikstrom.com](mailto:bjorn@bjornwikstrom.com) ·
+[LinkedIn](https://www.linkedin.com/in/wikstrombjorn/)
+
+You can also open a [public inquiry](https://github.com/wikstrom-bjorn/scenario/issues/new?template=pilot-or-partnership.yml)
 or join the [research discussion](https://github.com/wikstrom-bjorn/scenario/discussions/1).
+Please do not send confidential project details or personal data in a first message.
 
 ## Develop
 
