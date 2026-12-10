@@ -30,6 +30,14 @@ jobs:
           cp site/*.html site/*.css _site/
           scenario demo --output-dir _site/demo
           cp examples/citizen-triage-report.html _site/examples/
+          mkdir -p _site/template-test
+          model=_site/demo/ekbacka_fria.toml
+          for pair in capacity:a_review_capacity model-version:a_model_version_fixed \
+                      case-mix:a_case_mix_stable appeal-route:a_appeal_route_known; do
+            name=${pair%%:*}; id=${pair#*:}
+            scenario fria "$model" --changed "$id" \
+              --output "_site/template-test/$name.html" --json "_site/template-test/$name.json"
+          done
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

@@ -62,6 +62,28 @@ class FriaCurrencyTests(unittest.TestCase):
         report = assess_fria_currency(self.project, record)
         self.assertEqual(report.missing, ("f",))
 
+    def test_template_items_follow_flagged_elements(self) -> None:
+        report = assess_fria_currency(self.project, self.record, ["a_appeal_route_known"])
+        flagged = [item.item for item in report.template_items if item.status == "review_required"]
+        self.assertEqual(flagged, ["6.1", "6.2", "S.5"])
+        capacity = assess_fria_currency(self.project, self.record, ["a_review_capacity"])
+        current = [item.item for item in capacity.template_items if item.status == "current"]
+        self.assertEqual(current, ["2.2"])
+
+    def test_template_items_missing_when_element_missing(self) -> None:
+        record = FriaRecord(
+            self.record.system_name, self.record.deployer, self.record.intended_purpose,
+            self.record.assessed_on, self.record.elements[:5],
+        )
+        report = assess_fria_currency(self.project, record)
+        missing = {item.item for item in report.template_items if item.status == "missing"}
+        self.assertEqual(missing, {"6.1", "6.2", "S.5"})
+
+    def test_export_includes_template_version(self) -> None:
+        data = fria_report_to_dict(assess_fria_currency(self.project, self.record))
+        self.assertIn("16 November 2026", data["template"]["version"])
+        self.assertEqual(len(data["template"]["items"]), 15)
+
     def test_unknown_changed_entity_is_rejected(self) -> None:
         with self.assertRaisesRegex(ValueError, "must be an assumption"):
             assess_fria_currency(self.project, self.record, ["r_wrongful_delay"])

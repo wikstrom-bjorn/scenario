@@ -110,6 +110,61 @@ class FriaCurrencyReport:
     def missing(self) -> tuple[str, ...]:
         return tuple(item.element for item in self.elements if item.status == "missing")
 
+    @property
+    def template_items(self) -> tuple[TemplateItemStatus, ...]:
+        return assess_template_items(self)
+
+
+# The European Commission's draft FRIA template (published for consultation on
+# 16 November 2026). Each item lists the Article 27(1) elements it answers.
+# Section 7 and the public summary for the EU database are derived from the
+# other sections, so they go stale with them. The draft may change before adoption.
+TEMPLATE_VERSION = "Draft FRIA template, European Commission, 16 November 2026"
+TEMPLATE_ITEMS: tuple[tuple[str, str, tuple[str, ...], bool], ...] = (
+    ("2.1", "Intended purpose and processes", ("a",), False),
+    ("2.2", "Period of time and frequency of use", ("b",), False),
+    ("3", "Likely affected categories of persons or groups", ("c",), False),
+    ("4", "Fundamental rights impact and risks of harm (4.1, 4.2)", ("d",), False),
+    ("5.1", "Human oversight measures implemented", ("e",), False),
+    ("5.2", "Competence, training, authority and support of overseers", ("e",), False),
+    ("6.1", "Monitoring, reporting, evaluation and response", ("f",), False),
+    ("6.2", "Complaints, internal governance and redress", ("f",), False),
+    ("7.1", "Overall conclusion (synthesis of Section 4)", ("d",), True),
+    ("S.1", "Public summary: about the AI system", ("a", "b"), True),
+    ("S.2", "Public summary: likely affected persons or groups", ("c",), True),
+    ("S.3", "Public summary: rights impact and risks of harm", ("d",), True),
+    ("S.4", "Public summary: human oversight", ("e",), True),
+    ("S.5", "Public summary: measures if risks materialise", ("f",), True),
+    ("S.6", "Public summary: overall conclusion", ("d",), True),
+)
+
+
+@dataclass(frozen=True, slots=True)
+class TemplateItemStatus:
+    item: str
+    title: str
+    elements: tuple[str, ...]
+    derived: bool
+    status: str
+
+
+def assess_template_items(report: FriaCurrencyReport) -> tuple[TemplateItemStatus, ...]:
+    """Maps element statuses onto the draft template's questions.
+
+    Granularity is the Article 27(1) element: every question answering a
+    flagged element is flagged. A finer mapping needs per-question links.
+    """
+    by_letter = {item.element: item.status for item in report.elements}
+    result = []
+    for item, title, letters, derived in TEMPLATE_ITEMS:
+        statuses = {by_letter.get(letter, "missing") for letter in letters}
+        status = (
+            "review_required" if "review_required" in statuses
+            else "missing" if "missing" in statuses else "current"
+        )
+        result.append(TemplateItemStatus(item, title, letters, derived, status))
+    return tuple(result)
+
 
 def _entity_index(project: ProjectModelState) -> dict[str, tuple[str, ...]]:
     """Maps every referenceable entity ID to the graph nodes it is attached to."""
@@ -221,6 +276,19 @@ def fria_report_to_dict(report: FriaCurrencyReport) -> dict[str, Any]:
             }
             for item in report.elements
         ],
+        "template": {
+            "version": TEMPLATE_VERSION,
+            "items": [
+                {
+                    "item": item.item,
+                    "title": item.title,
+                    "elements": list(item.elements),
+                    "derived": item.derived,
+                    "status": item.status,
+                }
+                for item in report.template_items
+            ],
+        },
     }
 
 
@@ -283,6 +351,27 @@ def render_fria_report(project: ProjectModelState, report: FriaCurrencyReport) -
             f"<span class=\"badge\">{_STATUS_LABEL[item.status]}</span></div>{body}</article>"
         )
 
+    derived_tag = ' <span class="muted">(derived)</span>'
+    template_rows = "".join(
+        f"<tr class=\"{item.status}\"><td><code>{text(item.item)}</code></td>"
+        f"<td>{text(item.title)}{derived_tag if item.derived else ''}</td>"
+        f"<td>{text(', '.join(item.elements))}</td>"
+        f"<td><span class=\"badge\">{_STATUS_LABEL[item.status]}</span></td></tr>"
+        for item in report.template_items
+    )
+    flagged = sum(1 for item in report.template_items if item.status == "review_required")
+    template_section = (
+        f"<h2>In the Commission's draft template</h2>"
+        f"<p><b>{flagged} of {len(report.template_items)}</b> questions in the draft template, "
+        f"including derived sections and the public summary for the EU database, rest on "
+        f"elements flagged above.</p>"
+        f"<div class=\"scroll\"><table><thead><tr><th>Question</th><th>Topic</th>"
+        f"<th>Art. 27(1)</th><th>Status</th></tr></thead><tbody>{template_rows}</tbody></table></div>"
+        f"<p class=\"muted\">Mapped against the {text(TEMPLATE_VERSION)}, which may change before "
+        f"adoption. The mapping is at element level: every question answering a flagged element "
+        f"is flagged. Questions marked derived summarise other sections.</p>"
+    )
+
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -314,6 +403,13 @@ def render_fria_report(project: ProjectModelState, report: FriaCurrencyReport) -
     .path {{ font-family:ui-monospace,monospace; font-size:.9rem; overflow-wrap:anywhere; }}
     h4 {{ margin:12px 0 4px; }}
     code {{ font-family:ui-monospace,monospace; }}
+    h2 {{ margin-top:40px; border-left:5px solid var(--accent); padding-left:12px; }}
+    .scroll {{ overflow-x:auto; }}
+    table {{ width:100%; border-collapse:collapse; background:var(--panel); }}
+    th, td {{ border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }}
+    th {{ background:#e8f2ed; }}
+    tr.review_required .badge {{ background:#f6ead9; color:var(--warn); }}
+    tr.missing .badge {{ background:#f6dede; color:var(--bad); }}
   </style>
 </head>
 <body>
@@ -331,6 +427,7 @@ def render_fria_report(project: ProjectModelState, report: FriaCurrencyReport) -
     model. Reachability is a prompt for human review, not proof of harm, and this is not a
     legal assessment or a compliance certification. Element titles paraphrase Article 27(1).</div>
   {''.join(cards)}
+  {template_section}
 </main>
 </body>
 </html>
